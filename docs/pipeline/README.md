@@ -1,135 +1,135 @@
-# Course production
+# Producción de cursos
 
-[Course example](../../README.md#try-it-without-credentials) · [Decision diagram](decisions.svg) · [Command options](../../scripts/pipeline/production/args.ts)
+[Prueba sin claves](../../README.md#prueba-sin-claves) · [Diagrama de decisiones](decisions.svg) · [Opciones de la línea de comandos](../../scripts/pipeline/production/args.ts)
 
-## Select the input
+## Elige el punto de partida
 
-| Input | First step | When to use it |
+| Entrada | Primer paso | Cuándo usarla |
 | --- | --- | --- |
-| `--goal "…"` | Define the scope. | You need LAE to find sources and plan the lessons. |
-| `--produce --course FILE` | Prepare the script prompts. | You have a course file with facts and examples. |
-| `--produce --from DIR` | Check the scripts from a previous run. | You have approved scripts and want to add a voice or change the diagrams. |
-| `--replay DIR` | Check the files from a previous run. | You want to repeat a run with the same inputs. |
+| `--goal "…"` | Definir el alcance. | Quieres que LAE busque fuentes y organice las lecciones. |
+| `--produce --course ARCHIVO` | Preparar las instrucciones para los guiones. | Ya tienes un archivo con datos y ejemplos. |
+| `--produce --from DIRECTORIO` | Verificar los guiones de una ejecución anterior. | Quieres añadir la voz o cambiar los diagramas. |
+| `--replay DIRECTORIO` | Verificar los archivos de una ejecución anterior. | Quieres repetir el proceso con los mismos datos. |
 
-New goals use Spanish. Add `--language en` for English. A replay keeps the original language.
+Los objetivos nuevos usan español por defecto. Si partes de un archivo de curso, indica `--language es`. Al reanudar o repetir una ejecución, LAE conserva el idioma original.
 
-## The three example videos
+## Los tres videos de ejemplo
 
-The [course file](../../examples/course.json) contains one unit with three lessons. Each lesson has one topic. A topic specifies the facts, the example, a common error and the source.
+El [archivo del curso](../../examples/course.json) contiene una unidad con tres lecciones. Cada lección incluye un tema, un ejemplo, un error común y una fuente.
 
-| Lesson | What changes | What stays the same |
+| Lección | Qué cambia | Qué se mantiene |
 | --- | --- | --- |
-| [Hydrogen](../../examples/atoms.vtt) | The electron leaves the atom. | The nucleus still has one proton. |
-| [Echolocation](../../examples/echolocation.vtt) | The moth moves closer. The echo returns sooner. | Sound travels at the same speed. |
-| [Free fall](../../examples/orbit.vtt) | The astronaut releases the pen. | The pen and the floor fall at almost the same rate. |
+| [Hidrógeno](../../examples/atoms.vtt) | El átomo pierde el electrón. | El núcleo conserva un protón. |
+| [Ecolocalización](../../examples/echolocation.vtt) | La polilla se acerca. El eco llega antes. | El sonido viaja a la misma velocidad. |
+| [Caída libre](../../examples/orbit.vtt) | El astronauta suelta el bolígrafo. | El piso y el bolígrafo caen casi al mismo ritmo. |
 
-These videos use a course file. With this input, LAE skips the search for sources and the test with new problems. The video files include English narration and captions.
+Para estos videos usamos el archivo del curso. Esta opción omite la búsqueda de fuentes y la prueba con problemas nuevos. Cada video incluye narración masculina y subtítulos en español.
 
-### Prepare the scripts
+### Prepara los guiones
 
-1. Start a session from the root of the repository.
+1. Inicia una sesión desde la raíz del repositorio.
 
    ```sh
-   pnpm run pipeline --produce --course examples/course.json \
-     --session --stop-after scripts --out .storage/scripts
+   pnpm run pipeline --produce --language es --course examples/course.json \
+     --session --stop-after scripts --out .storage/guiones
    ```
 
-2. Open the first `*.request.json` file in the `exchange/` directory of the run.
-3. Use the instructions in `system` and the material in `user` to prepare the answer.
-4. Save the answer in the file that `responseFile` specifies. Use the fields in `responseFields`.
-5. Repeat steps 2 through 4 for each new request.
-6. Check `06-screens.json` for the results. Read the approved text in `scripts/`.
+2. Abre el primer archivo `*.request.json` del directorio `exchange/` de la sesión.
+3. Prepara la respuesta con las instrucciones de `system` y el material de `user`.
+4. Guarda la respuesta en el archivo que indica `responseFile`. Usa los campos de `responseFields`.
+5. Repite los pasos 2 a 4 para cada solicitud.
+6. Consulta los resultados en `06-screens.json`. Lee los guiones finales en `scripts/`.
 
-In session mode, LAE waits for each answer. An AI assistant supplied the answers for these examples. The [session code](../../scripts/pipeline/production/exchange.ts) checks that each answer matches its request.
+En este modo, LAE espera las respuestas de la sesión. Un asistente de IA respondió las solicitudes de estos ejemplos. El [código de la sesión](../../scripts/pipeline/production/exchange.ts) comprueba la correspondencia entre cada solicitud y su respuesta.
 
-### Add the voice and diagrams
+### Añade la voz y los diagramas
 
-The repository contains the final videos. To make new versions, supply your own audio and diagrams.
+El repositorio contiene los videos finales. Para crear otra versión, prepara los archivos de audio y las imágenes.
 
-1. Put the audio and word times for each script in `.storage/takes/`. Use the name of the script without `.txt`.
+1. Guarda el audio y los tiempos de cada palabra en `.storage/tomas/`. Usa el nombre del guion sin la extensión `.txt`.
 
-   For example, use `001-atom.mp3` and `001-atom.words.json` for `001-atom.txt`. LAE also accepts an ElevenLabs JSON file with audio and word times.
+   Por ejemplo, para `001-atom.txt`, usa `001-atom.mp3` y `001-atom.words.json`. También puedes usar un archivo JSON de ElevenLabs con audio y tiempos.
 
-2. Put `board.json` and its images in `.storage/art/`. The [renderer](../../src/pipeline/video/motion/academic.ts) starts each scene at a word in the script.
-3. Make the videos from the approved scripts.
+2. Guarda `board.json` y sus imágenes en `.storage/arte/`. El [código de video](../../src/pipeline/video/motion/academic.ts) vincula cada escena con una palabra del guion.
+3. Genera los videos y verifica los archivos.
 
    ```sh
-   pnpm run pipeline --produce --session --from .storage/scripts \
-     --takes .storage/takes --academic .storage/art --out .storage/videos
+   pnpm run pipeline --produce --language es --session --from .storage/guiones \
+     --takes .storage/tomas --academic .storage/arte --out .storage/videos
    pnpm run pipeline --inspect .storage/videos --verify
    ```
 
-4. Open `clips.json` to find each MP4 file and its captions.
+4. Abre `clips.json` para localizar los archivos MP4 y sus subtítulos.
 
-## How LAE checks a new goal
+## Cómo verifica LAE un curso nuevo
 
-The [production code](../../scripts/pipeline/production/produce.ts) controls the steps, the checks and the number of attempts. A model supplies answers to individual requests.
+El [código de producción](../../scripts/pipeline/production/produce.ts) controla el orden, las pruebas y el número de intentos. El modelo responde a cada solicitud por separado.
 
-| Step | Check | Code |
+| Etapa | Control | Código |
 | --- | --- | --- |
-| Scope | Which skills must the learner know first? | [Prerequisites](../../src/pipeline/goal/depth/run.ts) |
-| Research | Does the source page contain the quotation? By default, LAE requires three eligible publishers. | [Evidence](../../src/pipeline/goal/depth/admit.ts) · [Quotations](../../scripts/pipeline/production/references.ts) |
-| Script | Does the example show how to apply the rule? A topic script has a target of 64 words and a limit of 72 words. A Spanish recap can have 80 words if it covers at least three topics. | [Inputs](../../scripts/pipeline/production/writer-inputs.ts) · [Prompts](../../prompts/writing) |
-| Review | Does the script teach each objective? Are the facts correct? Can the learner follow each step? | [Code checks](../../src/pipeline/gates) · [Model checks](../../prompts/review) |
-| Test | Can a learner use the script to solve a problem that the writer did not see? | [New problems](../../scripts/pipeline/production/transfer.ts) |
-| Practice | Does each question have a correct answer? LAE checks the questions with and without the source facts. | [Questions](../../scripts/pipeline/production/questions.ts) |
-| Voice | Does the audio match the approved text and word times? | [Narration](../../scripts/pipeline/production/narrate.ts) |
-| Video | Do the diagrams match the narration? Does each video start at zero? | [Diagrams](../../src/pipeline/video/motion/director.ts) · [Videos](../../scripts/pipeline/production/clips.ts) |
+| Alcance | ¿Qué debe saber primero el estudiante? | [Requisitos](../../src/pipeline/goal/depth/run.ts) |
+| Investigación | ¿La página contiene la cita? Por defecto, LAE exige tres editores válidos por dato. | [Fuentes](../../src/pipeline/goal/depth/admit.ts) · [Citas](../../scripts/pipeline/production/references.ts) |
+| Guion | ¿El ejemplo muestra cómo aplicar la regla? La meta por tema es de 64 palabras y el límite es de 72. Un resumen en español puede tener 80 palabras si abarca al menos tres temas. | [Datos](../../scripts/pipeline/production/writer-inputs.ts) · [Instrucciones](../../prompts/writing) |
+| Revisión | ¿El guion explica cada objetivo con datos correctos y pasos claros? | [Pruebas](../../src/pipeline/gates) · [Criterios](../../prompts/review) |
+| Aplicación | ¿El guion permite resolver un problema que el redactor no vio? | [Casos nuevos](../../scripts/pipeline/production/transfer.ts) |
+| Práctica | ¿La respuesta es correcta? LAE comprueba las preguntas con los datos de referencia y sin ellos. | [Preguntas](../../scripts/pipeline/production/questions.ts) |
+| Voz | ¿El audio coincide con el texto y los tiempos de las palabras? | [Narración](../../scripts/pipeline/production/narrate.ts) |
+| Video | ¿Los diagramas coinciden con el audio? ¿Cada video empieza en el segundo cero? | [Diagramas](../../src/pipeline/video/motion/director.ts) · [Videos](../../scripts/pipeline/production/clips.ts) |
 
-For each script, `writing/inputs.json` identifies the prompt and its checksum. The [writer](../../scripts/pipeline/production/scripts.ts) records each exchange in `06-exchanges.json`. If a check stops a run, read the reason in `production.json`.
+El archivo `writing/inputs.json` identifica las instrucciones de cada guion y su suma de verificación. El [redactor](../../scripts/pipeline/production/scripts.ts) registra los intercambios en `06-exchanges.json`. Si una prueba detiene el proceso, busca el motivo en `production.json`.
 
-## Run controls
+## Opciones
 
-| Option | Effect |
+| Opción | Efecto |
 | --- | --- |
-| `--prerequisites assume` | LAE assumes that the learner knows the basic skills. |
-| `--max-atoms N` | Sets the maximum number of facts. LAE can stop if this limit excludes a necessary fact. |
-| `--stop-after scripts` | Stops before narration. Omit `--questions` for this option. |
-| `--questions` | Adds practice questions to a run that starts with `--goal`. |
-| `--stop-after storyboard` | Makes sample frames for inspection before LAE makes the videos. |
-| `--style simple` | Uses scene templates. The default style for short videos uses diagrams. |
-| `--continuous` | Makes one video with chapters for a new run. |
+| `--prerequisites assume` | LAE supone que el estudiante ya conoce las bases. |
+| `--max-atoms N` | Limita el número de ideas. LAE puede detenerse si el límite excluye una idea necesaria. |
+| `--stop-after scripts` | Detiene el proceso antes de generar la voz. Omite `--questions` si usas esta opción. |
+| `--questions` | Añade preguntas de práctica a un curso que empieza con `--goal`. |
+| `--stop-after storyboard` | Genera imágenes de prueba antes de crear los videos. |
+| `--style simple` | Usa plantillas de escenas. El estilo predeterminado para videos cortos usa diagramas. |
+| `--continuous` | Crea un solo video con capítulos para un curso nuevo. |
 
-## Narration
+## Voz
 
-**Live runs can cost money before narration starts.** The character limit applies only to speech.
+**Los servicios en línea pueden generar costos antes de la narración.** El límite de caracteres solo se aplica a la voz.
 
-For ElevenLabs, create `~/.config/lea/elevenlabs.json` outside the repository. Give only your account access to this file. Replace `your-key` with your API key.
+Para ElevenLabs, crea `~/.config/lea/elevenlabs.json` fuera del repositorio. Limita el acceso al archivo a tu cuenta. Sustituye `tu-clave` por tu clave de API.
 
 ```json
-{"apiKey": "your-key", "maxCharacters": 2000}
+{"apiKey": "tu-clave", "maxCharacters": 2000}
 ```
 
-Only `apiKey` is necessary. LAE uses this file for live gateway runs. The default Spanish voice is Darian. Use `voiceId` to select a different voice.
+Solo necesitas `apiKey`. LAE usa la voz masculina de Darian por defecto para el español en ElevenLabs. Usa `voiceId` para elegir otra voz.
 
-For Cartesia, set `CARTESIA_API_KEY` in `.env`. Use `CARTESIA_VOICE_ID` to select a voice. LAE uses Cartesia if there is no ElevenLabs file. A Cartesia profile with `--voice` takes priority.
+Si no hay un perfil de ElevenLabs, LAE usa Cartesia. Define `CARTESIA_API_KEY` en `.env`. Usa `CARTESIA_VOICE_ID` para elegir la voz. Un perfil de Cartesia que indiques con `--voice` tiene prioridad.
 
-Keep keys and run directories out of Git.
+No guardes claves ni directorios de ejecución en Git.
 
-## Inspect or replay a finished run
+## Verifica un curso
 
-Use the output directory from the [live example](../../README.md#generate-a-course).
+Usa el directorio de salida del [ejemplo con servicios en línea](../../README.md#cómo-generar-un-curso).
 
 ```sh
-pnpm run pipeline --inspect .storage/atoms --verify
-pnpm run pipeline --inspect .storage/atoms --publishers
-pnpm run pipeline --inspect .storage/atoms --at 6 --still .storage/frame.png
-pnpm run pipeline --replay .storage/atoms --out .storage/rebuilt
+pnpm run pipeline --inspect .storage/atomos --verify
+pnpm run pipeline --inspect .storage/atomos --publishers
+pnpm run pipeline --inspect .storage/atomos --at 6 --still .storage/fotograma.png
+pnpm run pipeline --replay .storage/atomos --out .storage/copia
 ```
 
-The third command saves the frame at 6 seconds. The last command uses the original answers, narration and diagrams. Keep the complete run directory for a replay.
+El tercer comando guarda el fotograma del segundo 6. El último usa las respuestas, la voz y los diagramas originales. Conserva el directorio completo para repetir el proceso.
 
-| File | Contents |
+| Archivo | Contenido |
 | --- | --- |
-| `clips.json` | Video sequence, file names and times |
-| `lesson.sources.json` | Source facts and the start time of each video in the course |
-| `lesson.questions.json` | Practice questions for learners |
-| `lesson.solutions.json` | Answers and times relative to the start of each video |
+| `clips.json` | Orden, nombres y duración de los videos |
+| `lesson.sources.json` | Fuentes y tiempo de inicio de cada video en el curso |
+| `lesson.questions.json` | Preguntas de práctica para el estudiante |
+| `lesson.solutions.json` | Soluciones y tiempos desde el inicio de cada video |
 
-Share only the questions file with learners if you want to keep the answers private.
+Comparte solo el archivo de preguntas si quieres mantener las respuestas en privado.
 
-## Optional tools
+## Herramientas opcionales
 
-For the rail animation, install Python 3, Pycairo and NumPy. The default renderer uses Node.js, FFmpeg and ffprobe.
+El motor de video predeterminado usa Node.js, FFmpeg y ffprobe. La animación de rieles requiere Python 3, Pycairo y NumPy. Esta opción solo admite cursos en inglés.
 
-For HTML exercises, install Chromium with `pnpm exec playwright install chromium`. The Linux runner needs a delegated cgroup v2 directory with the memory controller. Set `SOLUTION_CHECK_CGROUP` to its absolute path. LAE rejects an exercise if the isolated checks fail.
+Para los ejercicios en HTML, instala Chromium con `pnpm exec playwright install chromium`. En Linux, el sistema necesita un directorio delegado de cgroup v2 con el controlador de memoria activo. Usa la ruta absoluta en `SOLUTION_CHECK_CGROUP`. LAE rechaza los ejercicios que no superan las pruebas de aislamiento.

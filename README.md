@@ -1,50 +1,50 @@
 # LAE · Learn Anything Efficiently
 
-LAE makes a video course from a learning goal. Each topic has a separate video with narration, diagrams and captions.
+LAE crea cursos en español. Cada tema tiene un video con narración, diagramas y subtítulos.
 
-This branch uses Spanish for new goals. The three example videos use English. See the [English branch](https://github.com/AustinAWay/LEA-1/tree/main) for English courses.
+Para crear cursos en inglés, usa la [rama principal](https://github.com/AustinAWay/LEA-1/tree/main).
 
-## Watch the lessons
+## Videos de ejemplo
 
-Each lesson takes about 30 seconds. Select a picture to play it. Select **CC** to read the captions.
+Cada video dura unos 30 segundos. Selecciona una imagen para verlo o **CC** para leer los subtítulos.
 
-| [How an atom gets a charge][atom] | [How a bat finds a moth][bat] | [Why objects float in orbit][orbit] |
+| [La carga de un átomo][atomo] | [Cómo se usa el eco][eco] | [La caída libre en órbita][orbita] |
 | :---: | :---: | :---: |
-| [![An electron leaves a hydrogen atom. Play the 29-second video.](examples/atoms.png)][atom] | [![A bat receives an echo from a moth. Play the 30-second video.](examples/echolocation.png)][bat] | [![An astronaut releases a pen. Play the 30-second video.](examples/orbit.png)][orbit] |
-| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "English captions for the hydrogen lesson") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "English captions for the echolocation lesson") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "English captions for the free fall lesson") |
+| [![Un átomo de hidrógeno pierde un electrón. Ver el video de 29 segundos.](examples/atoms.png)][atomo] | [![Un murciélago localiza una polilla por el eco. Ver el video de 29 segundos.](examples/echolocation.png)][eco] | [![Un astronauta suelta un bolígrafo en una nave. Ver el video de 30 segundos.](examples/orbit.png)][orbita] |
+| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos de la lección sobre el átomo") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos de la lección sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos de la lección sobre la caída libre") |
 
-[atom]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@5d222d3a84d8e9f3503df0f22a42892b393978f3/examples/atoms.mp4
-[bat]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@5d222d3a84d8e9f3503df0f22a42892b393978f3/examples/echolocation.mp4
-[orbit]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@5d222d3a84d8e9f3503df0f22a42892b393978f3/examples/orbit.mp4
+[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/atoms.mp4
+[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/echolocation.mp4
+[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/orbit.mp4
 
-The [course file](examples/course.json) contains the facts, examples and sources for all three lessons.
+El [archivo del curso](examples/course.json) contiene los conceptos, los ejemplos y las fuentes de las tres lecciones.
 
-## How the pipeline works
+## Cómo funciona LAE
 
-For the hydrogen lesson, the learner must explain how a neutral atom gets a positive charge. The lesson shows the two opposite charges first. Then the electron leaves. The number of protons stays the same.
+La primera lección explica cómo un átomo neutro de hidrógeno adquiere carga positiva. Primero muestra las cargas opuestas del protón y del electrón. Luego muestra qué pasa cuando el átomo pierde el electrón. La cantidad de protones no cambia.
 
-When you start with a goal, LAE follows this sequence.
+Cuando indicas un objetivo, LAE sigue estos pasos.
 
-1. LAE identifies the **skills** that the learner needs first. It saves the list in `01-prerequisites.json`.
-2. It collects **sources** in `02-research.json` and checks each quotation against the source page.
-3. LAE divides each topic into **facts**. The code calls each fact an *atom*. The file `03-atoms.json` contains these facts.
-4. LAE puts the **lessons** in order in `course.json`. Basic skills come first.
-5. The **writer** sets the objectives, selects an example and saves the script in `scripts/`.
-6. LAE checks the **script** for accuracy, clarity and coverage of the objectives. It saves the results in `06-screens.json`.
-7. LAE tests the explanation with a **new problem**. It records the result in `06-transfer.json`.
-8. LAE matches the diagrams and captions to the **narration**. The file `clips.json` gives the video sequence.
+1. Identifica los **conocimientos previos** que necesita el estudiante. Guarda la lista en `01-prerequisites.json`.
+2. Registra las **fuentes** en `02-research.json`. Compara cada cita con el texto original.
+3. Divide cada tema en **ideas básicas**. En el código, cada idea se llama `atom`. El archivo `03-atoms.json` contiene estas ideas.
+4. Ordena las **lecciones** en `course.json`. Los conceptos básicos van primero.
+5. Define los objetivos, elige un ejemplo y prepara un **guion** por tema. Guarda los guiones en `scripts/`.
+6. **Revisa el guion**. Comprueba la exactitud de los datos, la claridad y la explicación de cada objetivo. Guarda los resultados en `06-screens.json`.
+7. Comprueba si la explicación permite resolver un **problema nuevo**. Registra el resultado en `06-transfer.json`.
+8. Sincroniza los diagramas y los subtítulos con la **narración**. El archivo `clips.json` indica el orden de los videos.
 
-If a script fails a check, LAE corrects the first problem. It then repeats all the checks. If the script still fails after the last attempt, LAE stops before narration.
+Si el guion falla una prueba, LAE corrige el primer error y repite todas las pruebas. Si el error persiste tras el último intento, LAE se detiene antes de generar el audio.
 
-[![LAE checks each script before it makes a video. Select the diagram to see each decision.](docs/pipeline/overview.svg)](docs/pipeline/decisions.svg)
+[![Desde el objetivo hasta el video. Selecciona el diagrama para ver cada decisión.](docs/pipeline/overview.svg)](docs/pipeline/decisions.svg)
 
-[Full diagram](docs/pipeline/decisions.svg) · [Steps and source code](docs/pipeline/README.md) · [Script prompts](prompts/writing) · [Review prompts](prompts/review)
+[Diagrama completo](docs/pipeline/decisions.svg) · [Pasos y código](docs/pipeline/README.md) · [Instrucciones de redacción](prompts/writing) · [Criterios de revisión](prompts/review)
 
-## Try it without credentials
+## Prueba sin claves
 
-Use the course file to prepare three prompts. This command stops before the first request to an AI model.
+Usa el archivo del curso para preparar las instrucciones de los tres guiones. Esta prueba termina antes de la primera solicitud a un modelo de IA.
 
-1. Install the dependencies with Node.js 24 and pnpm 12.25.1. These commands use `nvm`.
+1. Instala las dependencias con Node.js 24 y pnpm 12.25.1. Estos comandos usan `nvm`.
 
    ```sh
    nvm install
@@ -52,44 +52,44 @@ Use the course file to prepare three prompts. This command stops before the firs
    pnpm install --frozen-lockfile
    ```
 
-2. Prepare the prompts and check the files.
+2. Prepara las instrucciones en español y verifica los archivos.
 
    ```sh
-   pnpm run pipeline --produce --course examples/course.json --out .storage/demo
-   pnpm run pipeline --inspect .storage/demo --verify
+   pnpm run pipeline --produce --language es --course examples/course.json --out .storage/ejemplo
+   pnpm run pipeline --inspect .storage/ejemplo --verify
    ```
 
-3. Open `writing/prompts/` in the run directory that the command shows.
-4. Read `topic-001-SCI-1_atom-w72.md` for the first video.
+3. Abre `writing/prompts/` en el directorio que indica el comando.
+4. Lee `topic-001-SCI-1_atom-w72.md` para ver las instrucciones de la primera lección.
 
-[See how we made the videos](docs/pipeline/README.md#the-three-example-videos) with these prompts, a voice track and diagrams.
+[Consulta cómo generamos los tres videos](docs/pipeline/README.md#los-tres-videos-de-ejemplo) a partir de estas instrucciones.
 
-## Generate a course
+## Cómo generar un curso
 
-**Live runs use paid services.** To check the scripts before you pay for narration, replace `--questions` with `--stop-after scripts`.
+**Los servicios en línea tienen un costo.** Para revisar los guiones antes de pagar por la voz, sustituye `--questions` por `--stop-after scripts`.
 
-1. Install FFmpeg and ffprobe.
-2. Set `MODEL_DRIVER=gateway` and `AI_GATEWAY_API_KEY` in your local `.env` file.
-3. [Set up narration](docs/pipeline/README.md#narration) with ElevenLabs or Cartesia.
-4. Generate the videos and practice questions.
+1. Instala FFmpeg y ffprobe.
+2. Define `MODEL_DRIVER=gateway` y `AI_GATEWAY_API_KEY` en el archivo local `.env`.
+3. [Configura la voz](docs/pipeline/README.md#voz) con ElevenLabs o Cartesia. Los ejemplos usan la voz masculina de Darian en español latinoamericano.
+4. Genera los videos y las preguntas de práctica.
 
    ```sh
-   pnpm run pipeline --goal "Por qué un átomo de hidrógeno neutro adquiere una carga positiva" \
-     --live --questions --out .storage/atoms
+   pnpm run pipeline --language es --goal "Cómo adquiere carga positiva un átomo neutro de hidrógeno" \
+     --live --questions --out .storage/atomos
    ```
 
-5. Check the files and show the questions.
+5. Verifica los archivos y consulta las preguntas.
 
    ```sh
-   pnpm run pipeline --inspect .storage/atoms --verify --quiz
+   pnpm run pipeline --inspect .storage/atomos --verify --quiz
    ```
 
-6. Play `clip-01.mp4` in the run directory. Use `clips.json` for the video sequence.
+6. Abre `clip-01.mp4` en el directorio del curso. Consulta `clips.json` para ver la secuencia.
 
-LAE makes one MP4 file and one VTT caption file for each topic and recap. Each video has a 35-second limit. Use `--continuous` for a single course video.
+LAE genera un archivo MP4 y un archivo de subtítulos VTT por cada tema y resumen. Cada video tiene un límite de 35 segundos. Para generar un solo video del curso, usa `--continuous`.
 
-## Check the installation
+## Verifica la instalación
 
-Run `pnpm check` to check the types, the code style and the offline tests.
+Ejecuta `pnpm check` para comprobar los tipos, revisar el estilo del código y ejecutar las pruebas locales.
 
-[Run options](docs/pipeline/README.md#run-controls) · [Inspect or replay a run](docs/pipeline/README.md#inspect-or-replay-a-finished-run) · [Agent inputs and outputs](docs/pipeline/agents.md)
+[Opciones](docs/pipeline/README.md#opciones) · [Verificación y reproducción](docs/pipeline/README.md#verifica-un-curso) · [Entradas y salidas de los agentes](docs/pipeline/agents.md)

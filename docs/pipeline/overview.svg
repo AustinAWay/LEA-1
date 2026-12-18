@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title desc">
-<title id="title">LAE course pipeline</title>
-<desc id="desc">LAE checks the facts and puts the lessons in order. If a script fails a check, LAE corrects it and repeats the checks. After the tests, LAE makes one video for each topic and recap.</desc>
+<title id="title">Cómo crea LAE un curso</title>
+<desc id="desc">LAE verifica las fuentes y ordena las lecciones. Si un guion falla una prueba, LAE lo corrige y repite todas las pruebas. Luego genera un video por tema y por resumen.</desc>
 <defs>
 <marker id="go" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#226350"/></marker>
 <marker id="repair" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#9B4C29"/></marker>
@@ -38,122 +38,122 @@
 </g>
 <g>
 <rect x="52" y="29" width="232" height="72" rx="8" fill="#D9F4E5" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="61" font-size="22" font-weight="700" fill="#143632">Learning goal</text>
-<text x="168" y="85" font-size="18" font-weight="400" fill="#314E4C">Audience and scope</text>
+<text x="168" y="61" font-size="22" font-weight="700" fill="#143632">Objetivo</text>
+<text x="168" y="85" font-size="18" font-weight="400" fill="#314E4C">Público y alcance</text>
 </g>
 <g>
 <rect x="327" y="29" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="61" font-size="22" font-weight="700" fill="#143632">Prerequisites</text>
-<text x="443" y="85" font-size="18" font-weight="400" fill="#314E4C">Trace missing skills</text>
+<text x="443" y="61" font-size="22" font-weight="700" fill="#143632">Requisitos previos</text>
+<text x="443" y="85" font-size="18" font-weight="400" fill="#314E4C">Qué falta por aprender</text>
 </g>
 <g>
 <rect x="602" y="29" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="61" font-size="22" font-weight="700" fill="#143632">Research</text>
-<text x="718" y="85" font-size="18" font-weight="400" fill="#314E4C">Verify each claim</text>
+<text x="718" y="61" font-size="22" font-weight="700" fill="#143632">Investigación</text>
+<text x="718" y="85" font-size="18" font-weight="400" fill="#314E4C">Verificar cada dato</text>
 </g>
 <g>
 <rect x="877" y="29" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="61" font-size="22" font-weight="700" fill="#143632">Teaching order</text>
-<text x="993" y="85" font-size="18" font-weight="400" fill="#314E4C">Foundations first</text>
+<text x="993" y="61" font-size="22" font-weight="700" fill="#143632">Orden de los temas</text>
+<text x="993" y="85" font-size="18" font-weight="400" fill="#314E4C">Primero las bases</text>
 </g>
 <g>
 <rect x="52" y="140" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="172" font-size="22" font-weight="700" fill="#143632">Write one script</text>
-<text x="168" y="196" font-size="18" font-weight="400" fill="#314E4C">Aim for 30 seconds</text>
+<text x="168" y="172" font-size="22" font-weight="700" fill="#143632">Redactar el guion</text>
+<text x="168" y="196" font-size="18" font-weight="400" fill="#314E4C">Unos 30 segundos</text>
 </g>
 <g>
 <rect x="327" y="140" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="172" font-size="22" font-weight="700" fill="#143632">Plan the script</text>
-<text x="443" y="196" font-size="18" font-weight="400" fill="#314E4C">Model the reasoning</text>
+<text x="443" y="172" font-size="22" font-weight="700" fill="#143632">Planear el guion</text>
+<text x="443" y="196" font-size="18" font-weight="400" fill="#314E4C">Razonar paso a paso</text>
 </g>
 <g>
 <rect x="602" y="140" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="172" font-size="22" font-weight="700" fill="#143632">Choose a case</text>
-<text x="718" y="196" font-size="18" font-weight="400" fill="#314E4C">Test the example</text>
+<text x="718" y="172" font-size="22" font-weight="700" fill="#143632">Elegir un caso</text>
+<text x="718" y="196" font-size="18" font-weight="400" fill="#314E4C">Probar el ejemplo</text>
 </g>
 <g>
 <rect x="877" y="140" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="172" font-size="22" font-weight="700" fill="#143632">Set objectives</text>
-<text x="993" y="196" font-size="18" font-weight="400" fill="#314E4C">One skill at a time</text>
+<text x="993" y="172" font-size="22" font-weight="700" fill="#143632">Fijar objetivos</text>
+<text x="993" y="196" font-size="18" font-weight="400" fill="#314E4C">Una habilidad a la vez</text>
 </g>
 <g>
 <path d="M67 273h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="307" font-size="21" font-weight="700" fill="#143632">Coverage</text>
+<text x="168" y="307" font-size="21" font-weight="700" fill="#143632">Cobertura</text>
 </g>
 <g>
 <path d="M342 273h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="307" font-size="21" font-weight="700" fill="#143632">Accuracy</text>
+<text x="443" y="307" font-size="21" font-weight="700" fill="#143632">Exactitud</text>
 </g>
 <g>
 <path d="M617 273h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="307" font-size="21" font-weight="700" fill="#143632">Reading level</text>
+<text x="718" y="307" font-size="21" font-weight="700" fill="#143632">Nivel de lectura</text>
 </g>
 <g>
 <path d="M892 273h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="307" font-size="21" font-weight="700" fill="#143632">Working memory</text>
+<text x="993" y="307" font-size="21" font-weight="700" fill="#143632">Memoria de trabajo</text>
 </g>
 <g>
 <path d="M67 356h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="390" font-size="21" font-weight="700" fill="#143632">Teaching moves</text>
+<text x="168" y="390" font-size="21" font-weight="700" fill="#143632">Pasos didácticos</text>
 </g>
 <g>
 <path d="M342 356h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="390" font-size="21" font-weight="700" fill="#143632">Example fit</text>
+<text x="443" y="390" font-size="21" font-weight="700" fill="#143632">Ejemplo adecuado</text>
 </g>
 <g>
 <path d="M617 356h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="390" font-size="21" font-weight="700" fill="#143632">Prior knowledge</text>
+<text x="718" y="390" font-size="21" font-weight="700" fill="#143632">Saberes previos</text>
 </g>
 <g>
 <path d="M892 356h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="390" font-size="21" font-weight="700" fill="#143632">Direct instruction</text>
+<text x="993" y="390" font-size="21" font-weight="700" fill="#143632">Instrucción directa</text>
 </g>
 <g>
 <path d="M67 439h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="473" font-size="21" font-weight="700" fill="#143632">Clarity</text>
+<text x="168" y="473" font-size="21" font-weight="700" fill="#143632">Claridad</text>
 </g>
 <g>
 <path d="M342 439h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="473" font-size="21" font-weight="700" fill="#143632">Demonstration</text>
+<text x="443" y="473" font-size="21" font-weight="700" fill="#143632">Demostración</text>
 </g>
 <g>
 <path d="M617 439h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="473" font-size="21" font-weight="700" fill="#143632">Relevance</text>
+<text x="718" y="473" font-size="21" font-weight="700" fill="#143632">Pertinencia</text>
 </g>
 <g>
 <path d="M892 439h202l15 27 -15 27h-202l-15 -27Z" fill="#FFE9E1" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="473" font-size="21" font-weight="700" fill="#143632">Teaching depth</text>
+<text x="993" y="473" font-size="21" font-weight="700" fill="#143632">Profundidad</text>
 </g>
 <g>
 <path d="M892 538h202l15 27 -15 27h-202l-15 -27Z" fill="#DBF3E7" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="572" font-size="21" font-weight="700" fill="#143632">All checks pass?</text>
+<text x="993" y="572" font-size="21" font-weight="700" fill="#143632">¿Pasa las pruebas?</text>
 </g>
 <g>
 <rect x="327" y="538" width="232" height="54" rx="8" fill="#FFEACB" stroke="#9B4C29" stroke-width="2.3"/>
-<text x="443" y="572" font-size="21" font-weight="700" fill="#143632">Fix the first failure</text>
+<text x="443" y="572" font-size="21" font-weight="700" fill="#143632">Corregir el error</text>
 </g>
 <g>
 <rect x="52" y="639" width="232" height="72" rx="8" fill="#CAE9FA" stroke="#226350" stroke-width="2.3"/>
-<text x="168" y="671" font-size="22" font-weight="700" fill="#143632">MP4 + captions</text>
-<text x="168" y="695" font-size="18" font-weight="400" fill="#314E4C">One file pair per clip</text>
+<text x="168" y="671" font-size="22" font-weight="700" fill="#143632">MP4 y subtítulos</text>
+<text x="168" y="695" font-size="18" font-weight="400" fill="#314E4C">Dos archivos por video</text>
 </g>
 <g>
 <rect x="327" y="639" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="443" y="671" font-size="22" font-weight="700" fill="#143632">Review diagrams</text>
-<text x="443" y="695" font-size="18" font-weight="400" fill="#314E4C">Time each reveal</text>
+<text x="443" y="671" font-size="22" font-weight="700" fill="#143632">Revisar diagramas</text>
+<text x="443" y="695" font-size="18" font-weight="400" fill="#314E4C">Ajustar los tiempos</text>
 </g>
 <g>
 <rect x="602" y="639" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="718" y="671" font-size="22" font-weight="700" fill="#143632">Narrate</text>
-<text x="718" y="695" font-size="18" font-weight="400" fill="#314E4C">Match every word</text>
+<text x="718" y="671" font-size="22" font-weight="700" fill="#143632">Narrar el guion</text>
+<text x="718" y="695" font-size="18" font-weight="400" fill="#314E4C">Alinear cada palabra</text>
 </g>
 <g>
 <rect x="877" y="639" width="232" height="72" rx="8" fill="#EBE8FC" stroke="#226350" stroke-width="2.3"/>
-<text x="993" y="671" font-size="22" font-weight="700" fill="#143632">Check transfer</text>
-<text x="993" y="695" font-size="18" font-weight="400" fill="#314E4C">Optional practice</text>
+<text x="993" y="671" font-size="22" font-weight="700" fill="#143632">Aplicar la regla</text>
+<text x="993" y="695" font-size="18" font-weight="400" fill="#314E4C">Práctica opcional</text>
 </g>
-<text x="584" y="252" font-size="17" font-weight="700" fill="#226350">SCRIPT REVIEW</text>
+<text x="584" y="252" font-size="17" font-weight="700" fill="#226350">REVISIÓN DEL GUION</text>
 <text x="721" y="554" font-size="18" font-weight="700" fill="#9B4C29">No</text>
-<text x="165" y="553" font-size="17" font-weight="700" fill="#9B4C29">Restart at coverage</text>
-<text x="1024" y="616" font-size="18" font-weight="700" fill="#226350">Yes</text>
+<text x="165" y="553" font-size="17" font-weight="700" fill="#9B4C29">Volver a la cobertura</text>
+<text x="1024" y="616" font-size="18" font-weight="700" fill="#226350">Sí</text>
 </svg>
