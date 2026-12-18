@@ -7,7 +7,7 @@
 | Entrada | Primer paso | Cuándo usarla |
 | --- | --- | --- |
 | `--goal "…"` | Definir el alcance. | Quieres que LAE busque fuentes y organice las lecciones. |
-| `--produce --course ARCHIVO` | Preparar las instrucciones para los guiones. | Ya tienes un archivo con datos y ejemplos. |
+| `--produce --course ARCHIVO` | Preparar las instrucciones para los guiones. | Ya tienes un archivo con datos y fuentes. |
 | `--produce --from DIRECTORIO` | Verificar los guiones de una ejecución anterior. | Quieres añadir la voz o cambiar los diagramas. |
 | `--replay DIRECTORIO` | Verificar los archivos de una ejecución anterior. | Quieres repetir el proceso con los mismos datos. |
 
@@ -15,23 +15,27 @@ Los objetivos nuevos usan español por defecto. Si partes de un archivo de curso
 
 ## Los tres videos de ejemplo
 
-El [archivo del curso](../../examples/course.json) contiene una unidad con tres lecciones. Cada lección incluye un tema, un ejemplo, un error común y una fuente.
+Ejecutamos LAE una vez por lección con `--goal`, `--session` y `--short-clips`. Con `--sources` indicamos dónde buscar las copias locales de las fuentes.
 
-| Lección | Ejemplo | Idea clave |
+Cada guion breve sobre un concepto tiene tres párrafos. El primero enuncia la regla. Los dos siguientes explican un ejemplo y un contraejemplo. Solo cambia el detalle que determina la respuesta.
+
+| Qué observar | Ejemplo | Contraejemplo |
 | --- | --- | --- |
-| [Átomos](../../examples/atoms.vtt) | De lado, una hoja de papel de aluminio parece una línea. | Entre las dos caras de la hoja caben miles de átomos. |
-| [Eco](../../examples/echolocation.vtt) | Un murciélago emite un sonido. El sonido rebota en una polilla. | El eco es el mismo sonido que vuelve al murciélago. |
-| [Órbita](../../examples/orbit.vtt) | Un astronauta suelta un bolígrafo. El bolígrafo y el piso de la nave caen juntos. | La distancia entre el bolígrafo y el piso se mantiene casi igual. |
+| [Oro puro](../../examples/atoms.vtt) · Observa cada átomo. | Los seis átomos son de oro, así que la muestra es de oro puro. | Cinco átomos son de oro y uno es de cobre. Con dos tipos de átomos, la muestra no puede ser de oro puro. |
+| [Eco](../../examples/echolocation.vtt) · ¿Qué produjo el segundo sonido? | El sonido de una palmada rebota en una pared. Vuelves a oírlo como un eco. | Das otra palmada antes de que vuelva el sonido. Tus manos producen el segundo sonido. |
+| [Caída de un bolígrafo](../../examples/orbit.vtt) · Observa la distancia al piso. | El bolígrafo y el piso caen juntos. La distancia se mantiene, así que el bolígrafo parece flotar. | El piso permanece quieto. La distancia disminuye y ves caer el bolígrafo. |
 
-Para estos videos usamos el archivo del curso. Esta opción omite la búsqueda de fuentes y la prueba con problemas nuevos. Cada video incluye narración masculina y subtítulos en español.
+LAE comprueba ambos casos antes de escribir el guion. Al [revisar el guion](../../src/pipeline/judges/instruction-review.ts), verifica que la narración enuncie la regla y explique por qué cambia la respuesta.
 
 ### Prepara los guiones
 
-1. Inicia una sesión desde la raíz del repositorio.
+El [archivo del curso](../../examples/course.json) reúne los datos de las tres ejecuciones. Con `--course`, LAE omite la investigación, la planificación del curso y la prueba con problemas nuevos.
+
+1. Inicia otra sesión desde la raíz del repositorio.
 
    ```sh
    pnpm run pipeline --produce --language es --course examples/course.json \
-     --session --stop-after scripts --out .storage/guiones
+     --session --short-clips --stop-after scripts --out .storage/guiones
    ```
 
 2. Abre el primer archivo `*.request.json` del directorio `exchange/` de la sesión.

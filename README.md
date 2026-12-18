@@ -8,20 +8,20 @@ Para crear cursos en inglés, usa la [rama principal](https://github.com/AustinA
 
 Cada video explica una idea en unos 30 segundos. Selecciona una imagen para ver el video. Selecciona **CC** para leer los subtítulos.
 
-| [El tamaño de un átomo][atomo] | [Cómo se forma un eco][eco] | [Un bolígrafo en órbita][orbita] |
+| [¿Es oro puro?][atomo] | [¿Es un eco el segundo sonido?][eco] | [¿Parece flotar el bolígrafo?][orbita] |
 | :---: | :---: | :---: |
-| [![Una ampliación muestra los átomos de una hoja de papel de aluminio.](examples/atoms.png)][atomo] | [![El sonido que emite el murciélago rebota en la polilla y vuelve al murciélago.](examples/echolocation.png)][eco] | [![Un bolígrafo y el piso de una nave caen juntos.](examples/orbit.png)][orbita] |
-| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos en español sobre los átomos") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos en español sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos en español sobre el bolígrafo en órbita") |
+| [![Un dibujo muestra seis átomos. Un átomo de cobre ocupa el lugar de uno de oro.](examples/atoms.png)][atomo] | [![El sonido de una palmada rebota en una pared y vuelve al oído.](examples/echolocation.png)][eco] | [![La distancia entre el bolígrafo y el piso se mantiene mientras ambos caen juntos.](examples/orbit.png)][orbita] |
+| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos en español sobre el oro puro") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos en español sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos en español sobre la caída del bolígrafo") |
 
-[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/atoms.mp4
-[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/echolocation.mp4
-[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/orbit.mp4
+[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@5956d1718ac8b5131bfb43c541d5c5ca4b7b4de4/examples/atoms.mp4
+[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@5956d1718ac8b5131bfb43c541d5c5ca4b7b4de4/examples/echolocation.mp4
+[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@5956d1718ac8b5131bfb43c541d5c5ca4b7b4de4/examples/orbit.mp4
 
-El [archivo del curso](examples/course.json) contiene los conceptos, los ejemplos y las fuentes de las tres lecciones.
+El [archivo del curso](examples/course.json) reúne los datos y las fuentes de las tres lecciones.
 
 ## Cómo funciona LAE
 
-La primera lección muestra el tamaño de un átomo. De lado, una hoja de papel de aluminio parece una línea. Entre las dos caras de la hoja caben miles de átomos, uno sobre otro.
+En el dibujo de la primera lección, cada punto representa un átomo diminuto. Observa los seis. Si todos son de oro, la muestra es de oro puro. Si sustituyes uno por un átomo de cobre, la muestra deja de ser de oro puro.
 
 Cuando indicas un objetivo, LAE sigue estos pasos.
 
@@ -29,7 +29,7 @@ Cuando indicas un objetivo, LAE sigue estos pasos.
 2. Registra las **fuentes** en `02-research.json`. Compara cada cita con el texto original.
 3. Divide cada tema en **ideas básicas**. En el código, cada idea se llama `atom`. El archivo `03-atoms.json` contiene estas ideas.
 4. Ordena las **lecciones** en `course.json`. Los conceptos básicos van primero.
-5. Define los objetivos, elige un ejemplo y prepara un **guion** por tema. Guarda los guiones en `scripts/`.
+5. Define los objetivos y guarda cada **guion** en `scripts/`. En una lección breve sobre un concepto, enuncia una regla y explica dos casos que difieren en un solo detalle.
 6. **Revisa el guion**. Comprueba la exactitud de los datos, la claridad y la explicación de cada objetivo. Guarda los resultados en `06-screens.json`.
 7. Comprueba si la explicación permite resolver un **problema nuevo**. Registra el resultado en `06-transfer.json`.
 8. Sincroniza los diagramas y los subtítulos con la **narración**. El archivo `clips.json` indica el orden de los videos.
@@ -60,9 +60,9 @@ Usa el archivo del curso para preparar las instrucciones de los tres guiones. Es
    ```
 
 3. Abre `writing/prompts/` en el directorio que indica el comando.
-4. Lee `topic-001-SCI-1_atom-w72.md` para ver las instrucciones de la primera lección.
+4. Abre el archivo que empieza por `topic-001-` para ver las instrucciones de la primera lección.
 
-[Consulta cómo generamos los tres videos](docs/pipeline/README.md#los-tres-videos-de-ejemplo) a partir de estas instrucciones.
+[Consulta cómo generamos los tres videos](docs/pipeline/README.md#los-tres-videos-de-ejemplo) y cómo crear otras versiones a partir del archivo del curso.
 
 ## Cómo generar un curso
 
@@ -74,8 +74,8 @@ Usa el archivo del curso para preparar las instrucciones de los tres guiones. Es
 4. Genera los videos y las preguntas de práctica.
 
    ```sh
-   pnpm run pipeline --language es --goal "El tamaño de un átomo en comparación con el grosor del papel de aluminio" \
-     --live --questions --out .storage/atomos
+   pnpm run pipeline --language es --goal "Decidir si una muestra es de oro puro al observar cada átomo en un dibujo" \
+     --live --short-clips --questions --out .storage/atomos
    ```
 
 5. Verifica los archivos y consulta las preguntas.
@@ -86,7 +86,7 @@ Usa el archivo del curso para preparar las instrucciones de los tres guiones. Es
 
 6. Abre `clip-01.mp4` en el directorio del curso. Consulta `clips.json` para ver la secuencia.
 
-LAE genera un archivo MP4 y un archivo de subtítulos VTT por cada tema y resumen. Cada video tiene un límite de 35 segundos. Para generar un solo video del curso, usa `--continuous`.
+LAE genera un archivo MP4 y un archivo de subtítulos VTT por cada tema y resumen. Cada video tiene un límite de 35 segundos. Para generar un solo video del curso, sustituye `--short-clips` por `--continuous`.
 
 ## Verifica la instalación
 
