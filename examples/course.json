@@ -1,44 +1,44 @@
 {
-  "courseName": "Atoms, sound and gravity",
+  "courseName": "Átomos, sonido y gravedad",
   "courseCode": "SCI",
   "units": [
     {
       "unit": 1,
-      "title": "Three science lessons",
+      "title": "Tres lecciones de ciencias",
       "lessons": [
         {
           "id": "SCI-1",
-          "title": "How an atom gets a charge",
-          "statement": "An atom is the smallest unit of an element.",
+          "title": "Cómo adquiere carga un átomo",
+          "statement": "Un átomo es la unidad más pequeña de un elemento.",
           "atoms": [
-            "An atom is the smallest unit of an element.",
-            "An atom contains particles with electric charge.",
-            "A proton has a positive charge. An electron has a negative charge of equal size.",
-            "A neutral hydrogen atom has one proton and one electron. The two charges cancel.",
-            "A neutral atom that loses one electron gets a positive charge. The number of protons does not change."
+            "Un átomo es la unidad más pequeña de un elemento.",
+            "Un átomo contiene partículas con carga eléctrica.",
+            "Un protón tiene carga positiva. Un electrón tiene una carga negativa de igual magnitud.",
+            "Un átomo neutro de hidrógeno tiene un protón y un electrón. Sus cargas se anulan.",
+            "Si un átomo neutro pierde un electrón, adquiere carga positiva. La cantidad de protones no cambia."
           ],
           "introMisconception": null,
           "topics": [
             {
               "id": "SCI-1::atom",
               "slug": "atom",
-              "term": "Atom",
+              "term": "Átomo",
               "grain": "standalone",
               "parentSlug": null,
-              "definition": "An atom is the smallest unit of an element.",
+              "definition": "Un átomo es la unidad más pequeña de un elemento.",
               "atoms": [
-                "An atom contains particles with electric charge.",
-                "A proton has a positive charge. An electron has a negative charge of equal size.",
-                "A neutral hydrogen atom has one proton and one electron. The two charges cancel.",
-                "A neutral atom that loses one electron gets a positive charge. The number of protons does not change."
+                "Un átomo contiene partículas con carga eléctrica.",
+                "Un protón tiene carga positiva. Un electrón tiene una carga negativa de igual magnitud.",
+                "Un átomo neutro de hidrógeno tiene un protón y un electrón. Sus cargas se anulan.",
+                "Si un átomo neutro pierde un electrón, adquiere carga positiva. La cantidad de protones no cambia."
               ],
               "example": {
-                "label": "a hydrogen atom",
-                "why": "The electron leaves. Only the positive charge of the proton remains. The number of protons stays the same."
+                "label": "un átomo de hidrógeno",
+                "why": "El electrón se separa del átomo. Solo queda la carga positiva del protón. La cantidad de protones no cambia."
               },
               "closing": {
                 "mode": "misrule",
-                "mistakenBelief": "An atom must gain a proton to get a positive charge."
+                "mistakenBelief": "Para tener carga positiva, un átomo debe ganar un protón."
               },
               "alternateNames": [],
               "sources": [
@@ -50,37 +50,37 @@
         },
         {
           "id": "SCI-2",
-          "title": "How a bat finds a moth",
-          "statement": "Echolocation is a way to find an object from the sound that returns from it.",
+          "title": "Cómo localiza un murciélago a una polilla",
+          "statement": "La ecolocalización permite localizar objetos por el eco de un sonido.",
           "atoms": [
-            "Echolocation is a way to find an object from the sound that returns from it.",
-            "A bat makes a short call. Part of the sound returns when the sound hits a moth. This sound is an echo.",
-            "The delay is the time between the call and the echo. Sound goes to the moth and back to the bat.",
-            "At the same speed, sound takes less time to travel a shorter distance.",
-            "When the moth moves closer in the dark, the delay between the call and the echo decreases."
+            "La ecolocalización permite localizar objetos por el eco de un sonido.",
+            "El eco es el sonido que regresa después de chocar con un objeto.",
+            "El sonido de un murciélago viaja hasta una polilla y vuelve al murciélago.",
+            "A la misma velocidad, el sonido tarda menos tiempo en recorrer una distancia menor.",
+            "Si la polilla se acerca, el sonido recorre menos distancia de ida y de vuelta. El eco llega antes."
           ],
           "introMisconception": null,
           "topics": [
             {
               "id": "SCI-2::echo",
               "slug": "echo",
-              "term": "Echolocation",
+              "term": "Ecolocalización",
               "grain": "standalone",
               "parentSlug": null,
-              "definition": "Echolocation is a way to find an object from the sound that returns from it.",
+              "definition": "La ecolocalización permite localizar objetos por el eco de un sonido.",
               "atoms": [
-                "A bat makes a short call. Part of the sound returns when the sound hits a moth. This sound is an echo.",
-                "The delay is the time between the call and the echo. Sound goes to the moth and back to the bat.",
-                "At the same speed, sound takes less time to travel a shorter distance.",
-                "When the moth moves closer in the dark, the delay between the call and the echo decreases."
+                "El eco es el sonido que regresa después de chocar con un objeto.",
+                "El sonido de un murciélago viaja hasta una polilla y vuelve al murciélago.",
+                "A la misma velocidad, el sonido tarda menos tiempo en recorrer una distancia menor.",
+                "Si la polilla se acerca, el sonido recorre menos distancia de ida y de vuelta. El eco llega antes."
               ],
               "example": {
-                "label": "a bat and a moth",
-                "why": "The bat makes two calls. For the second call, the moth is closer. The sound travels a shorter distance in both directions."
+                "label": "un murciélago y una polilla",
+                "why": "El murciélago emite un sonido. La polilla se acerca. Cuando el murciélago emite otro sonido, el eco llega antes porque el recorrido es más corto."
               },
               "closing": {
                 "mode": "misrule",
-                "mistakenBelief": "A short delay means the moth is far away."
+                "mistakenBelief": "Un eco que llega antes indica que la polilla está más lejos."
               },
               "alternateNames": [],
               "sources": ["https://www.nps.gov/subjects/bats/echolocation.htm"],
@@ -90,37 +90,37 @@
         },
         {
           "id": "SCI-3",
-          "title": "Why astronauts float in orbit",
-          "statement": "In free fall, gravity is the only force that acts on an object.",
+          "title": "Por qué flotan los objetos en órbita",
+          "statement": "Un objeto está en caída libre cuando solo la gravedad actúa sobre él.",
           "atoms": [
-            "In free fall, gravity is the only force that acts on an object.",
-            "A spacecraft in orbit moves forward as gravity pulls it toward Earth.",
-            "An astronaut lets go of a pen in a spacecraft in orbit. The pen and the spacecraft are in free fall.",
-            "The astronaut, the pen and the floor fall toward Earth at almost the same rate.",
-            "The pen stays near the hand for a short time. It appears to float because the floor falls with it. Gravity still acts on the pen."
+            "Un objeto está en caída libre cuando solo la gravedad actúa sobre él.",
+            "Una nave en órbita avanza mientras la gravedad la atrae hacia la Tierra.",
+            "Un astronauta suelta un bolígrafo dentro de la nave. El bolígrafo y la nave están en caída libre.",
+            "El astronauta, el bolígrafo y el piso de la nave caen hacia la Tierra casi al mismo ritmo.",
+            "La distancia entre el bolígrafo y el piso apenas cambia. El bolígrafo parece flotar porque ambos caen juntos. La gravedad sigue actuando."
           ],
           "introMisconception": null,
           "topics": [
             {
               "id": "SCI-3::orbit",
               "slug": "orbit",
-              "term": "Free fall",
+              "term": "Caída libre",
               "grain": "standalone",
               "parentSlug": null,
-              "definition": "In free fall, gravity is the only force that acts on an object.",
+              "definition": "Un objeto está en caída libre cuando solo la gravedad actúa sobre él.",
               "atoms": [
-                "A spacecraft in orbit moves forward as gravity pulls it toward Earth.",
-                "An astronaut lets go of a pen in a spacecraft in orbit. The pen and the spacecraft are in free fall.",
-                "The astronaut, the pen and the floor fall toward Earth at almost the same rate.",
-                "The pen stays near the hand for a short time. It appears to float because the floor falls with it. Gravity still acts on the pen."
+                "Una nave en órbita avanza mientras la gravedad la atrae hacia la Tierra.",
+                "Un astronauta suelta un bolígrafo dentro de la nave. El bolígrafo y la nave están en caída libre.",
+                "El astronauta, el bolígrafo y el piso de la nave caen hacia la Tierra casi al mismo ritmo.",
+                "La distancia entre el bolígrafo y el piso apenas cambia. El bolígrafo parece flotar porque ambos caen juntos. La gravedad sigue actuando."
               ],
               "example": {
-                "label": "an astronaut with a pen",
-                "why": "The astronaut lets go of a pen inside a spacecraft in orbit. The floor falls with the pen, so the gap between them stays almost the same."
+                "label": "un astronauta con un bolígrafo",
+                "why": "Un astronauta suelta un bolígrafo en una nave en órbita. El piso cae con el bolígrafo. Por eso, la distancia entre ambos apenas cambia."
               },
               "closing": {
                 "mode": "misrule",
-                "mistakenBelief": "Objects float in orbit because there is no gravity."
+                "mistakenBelief": "Los objetos flotan en órbita porque allí no hay gravedad."
               },
               "alternateNames": [],
               "sources": [
