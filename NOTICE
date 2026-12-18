@@ -1,3 +1,3 @@
-LEA builds on earlier work in Lernd and SidequestSunday. The writing and review prompts are maintained in this repository. Existing rights remain with their respective authors.
+El archivo src/pipeline/gates/address-unicode.json incluye el aviso de derechos de autor de los datos de Unicode y la versión 3 de la licencia de Unicode.
 
-The Unicode data in src/pipeline/gates/address-unicode.json includes its license and copyright notice. Dependencies retain their own licenses.
+Cada dependencia conserva su propia licencia. La voz local opcional usa @echogarden/espeak-ng-emscripten bajo la Licencia Pública General de GNU, versión 3.

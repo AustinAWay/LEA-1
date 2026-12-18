@@ -93,3 +93,7 @@ LAE genera un archivo MP4 y un archivo de subtítulos VTT por cada tema y resume
 Ejecuta `pnpm check` para comprobar los tipos, revisar el estilo del código y ejecutar las pruebas locales.
 
 [Opciones](docs/pipeline/README.md#opciones) · [Verificación y reproducción](docs/pipeline/README.md#verifica-un-curso) · [Entradas y salidas de los agentes](docs/pipeline/agents.md)
+
+## Licencia
+
+La [licencia MIT](LICENSE) cubre el código, las instrucciones para la IA, la documentación y los ejemplos originales del proyecto. Consulta [NOTICE](NOTICE) para conocer los derechos de terceros.
