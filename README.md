@@ -2,7 +2,7 @@
 
 LAE crea cursos en español. Cada tema tiene un video con narración, diagramas y subtítulos.
 
-Para crear cursos en inglés, usa la [rama principal](https://github.com/AustinAWay/LEA-1/tree/main).
+Para crear cursos en inglés, usa la [rama principal](https://github.com/AustinAWay/Speedrun/tree/main).
 
 ## Videos de ejemplo
 
@@ -13,9 +13,9 @@ Cada video dura unos 30 segundos. Selecciona una imagen para verlo o **CC** para
 | [![Un átomo de hidrógeno pierde un electrón. Ver el video de 29 segundos.](examples/atoms.png)][atomo] | [![Un murciélago localiza una polilla por el eco. Ver el video de 29 segundos.](examples/echolocation.png)][eco] | [![Un astronauta suelta un bolígrafo en una nave. Ver el video de 30 segundos.](examples/orbit.png)][orbita] |
 | [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos de la lección sobre el átomo") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos de la lección sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos de la lección sobre la caída libre") |
 
-[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/atoms.mp4
-[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/echolocation.mp4
-[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/LEA-1@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/orbit.mp4
+[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/atoms.mp4
+[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/echolocation.mp4
+[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/orbit.mp4
 
 El [archivo del curso](examples/course.json) contiene los conceptos, los ejemplos y las fuentes de las tres lecciones.
 
