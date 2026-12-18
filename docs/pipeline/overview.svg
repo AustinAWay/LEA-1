@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" role="img" aria-labelledby="title desc">
-<title id="title">LEA course pipeline</title>
-<desc id="desc">Follow the arrows from a goal through prerequisites, research, example selection and a short script. The first failed check leads back to coverage after repair. Approved scripts proceed to transfer, practice, narration and separately captioned videos.</desc>
+<title id="title">LAE course pipeline</title>
+<desc id="desc">LAE checks the facts and puts the lessons in order. If a script fails a check, LAE corrects it and repeats the checks. After the tests, LAE makes one video for each topic and recap.</desc>
 <defs>
 <marker id="go" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#226350"/></marker>
 <marker id="repair" orient="auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"><path d="M0 0L10 5L0 10Z" fill="#9B4C29"/></marker>
