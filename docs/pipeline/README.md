@@ -17,11 +17,11 @@ Los objetivos nuevos usan español por defecto. Si partes de un archivo de curso
 
 El [archivo del curso](../../examples/course.json) contiene una unidad con tres lecciones. Cada lección incluye un tema, un ejemplo, un error común y una fuente.
 
-| Lección | Qué cambia | Qué se mantiene |
+| Lección | Ejemplo | Idea clave |
 | --- | --- | --- |
-| [Hidrógeno](../../examples/atoms.vtt) | El átomo pierde el electrón. | El núcleo conserva un protón. |
-| [Ecolocalización](../../examples/echolocation.vtt) | La polilla se acerca. El eco llega antes. | El sonido viaja a la misma velocidad. |
-| [Caída libre](../../examples/orbit.vtt) | El astronauta suelta el bolígrafo. | El piso y el bolígrafo caen casi al mismo ritmo. |
+| [Átomos](../../examples/atoms.vtt) | De lado, una hoja de papel de aluminio parece una línea. | Entre las dos caras de la hoja caben miles de átomos. |
+| [Eco](../../examples/echolocation.vtt) | Un murciélago emite un sonido. El sonido rebota en una polilla. | El eco es el mismo sonido que vuelve al murciélago. |
+| [Órbita](../../examples/orbit.vtt) | Un astronauta suelta un bolígrafo. El bolígrafo y el piso de la nave caen juntos. | La distancia entre el bolígrafo y el piso se mantiene casi igual. |
 
 Para estos videos usamos el archivo del curso. Esta opción omite la búsqueda de fuentes y la prueba con problemas nuevos. Cada video incluye narración masculina y subtítulos en español.
 

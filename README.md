@@ -4,24 +4,24 @@ LAE crea cursos en español. Cada tema tiene un video con narración, diagramas 
 
 Para crear cursos en inglés, usa la [rama principal](https://github.com/AustinAWay/Speedrun/tree/main).
 
-## Videos de ejemplo
+## Tres lecciones breves de ciencias
 
-Cada video dura unos 30 segundos. Selecciona una imagen para verlo o **CC** para leer los subtítulos.
+Cada video explica una idea en unos 30 segundos. Selecciona una imagen para ver el video. Selecciona **CC** para leer los subtítulos.
 
-| [La carga de un átomo][atomo] | [Cómo se usa el eco][eco] | [La caída libre en órbita][orbita] |
+| [El tamaño de un átomo][atomo] | [Cómo se forma un eco][eco] | [Un bolígrafo en órbita][orbita] |
 | :---: | :---: | :---: |
-| [![Un átomo de hidrógeno pierde un electrón. Ver el video de 29 segundos.](examples/atoms.png)][atomo] | [![Un murciélago localiza una polilla por el eco. Ver el video de 29 segundos.](examples/echolocation.png)][eco] | [![Un astronauta suelta un bolígrafo en una nave. Ver el video de 30 segundos.](examples/orbit.png)][orbita] |
-| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos de la lección sobre el átomo") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos de la lección sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos de la lección sobre la caída libre") |
+| [![Una ampliación muestra los átomos de una hoja de papel de aluminio.](examples/atoms.png)][atomo] | [![El sonido que emite el murciélago rebota en la polilla y vuelve al murciélago.](examples/echolocation.png)][eco] | [![Un bolígrafo y el piso de una nave caen juntos.](examples/orbit.png)][orbita] |
+| [MP4](examples/atoms.mp4) · [CC](examples/atoms.vtt "Subtítulos en español sobre los átomos") | [MP4](examples/echolocation.mp4) · [CC](examples/echolocation.vtt "Subtítulos en español sobre el eco") | [MP4](examples/orbit.mp4) · [CC](examples/orbit.vtt "Subtítulos en español sobre el bolígrafo en órbita") |
 
-[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/atoms.mp4
-[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/echolocation.mp4
-[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@7403fa45793517e8f8b313aade67a2f29cf04cae/examples/orbit.mp4
+[atomo]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/atoms.mp4
+[eco]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/echolocation.mp4
+[orbita]: https://cdn.jsdelivr.net/gh/AustinAWay/Speedrun@a9617c9fe1164dcfc4ee7137ad9deadfa6e72db3/examples/orbit.mp4
 
 El [archivo del curso](examples/course.json) contiene los conceptos, los ejemplos y las fuentes de las tres lecciones.
 
 ## Cómo funciona LAE
 
-La primera lección explica cómo un átomo neutro de hidrógeno adquiere carga positiva. Primero muestra las cargas opuestas del protón y del electrón. Luego muestra qué pasa cuando el átomo pierde el electrón. La cantidad de protones no cambia.
+La primera lección muestra el tamaño de un átomo. De lado, una hoja de papel de aluminio parece una línea. Entre las dos caras de la hoja caben miles de átomos, uno sobre otro.
 
 Cuando indicas un objetivo, LAE sigue estos pasos.
 
@@ -70,11 +70,11 @@ Usa el archivo del curso para preparar las instrucciones de los tres guiones. Es
 
 1. Instala FFmpeg y ffprobe.
 2. Define `MODEL_DRIVER=gateway` y `AI_GATEWAY_API_KEY` en el archivo local `.env`.
-3. [Configura la voz](docs/pipeline/README.md#voz) con ElevenLabs o Cartesia. Los ejemplos usan la voz masculina de Darian en español latinoamericano.
+3. [Configura la voz](docs/pipeline/README.md#voz) con ElevenLabs o Cartesia.
 4. Genera los videos y las preguntas de práctica.
 
    ```sh
-   pnpm run pipeline --language es --goal "Cómo adquiere carga positiva un átomo neutro de hidrógeno" \
+   pnpm run pipeline --language es --goal "El tamaño de un átomo en comparación con el grosor del papel de aluminio" \
      --live --questions --out .storage/atomos
    ```
 
