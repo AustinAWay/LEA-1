@@ -1,0 +1,136 @@
+{
+  "courseName": "Atoms, sound and gravity",
+  "courseCode": "SCI",
+  "units": [
+    {
+      "unit": 1,
+      "title": "Three science lessons",
+      "lessons": [
+        {
+          "id": "SCI-1",
+          "title": "How an atom gets a charge",
+          "statement": "An atom is the smallest unit of an element.",
+          "atoms": [
+            "An atom is the smallest unit of an element.",
+            "An atom contains particles with electric charge.",
+            "A proton has a positive charge. An electron has a negative charge of equal size.",
+            "A neutral hydrogen atom has one proton and one electron. The two charges cancel.",
+            "A neutral atom that loses one electron gets a positive charge. The number of protons does not change."
+          ],
+          "introMisconception": null,
+          "topics": [
+            {
+              "id": "SCI-1::atom",
+              "slug": "atom",
+              "term": "Atom",
+              "grain": "standalone",
+              "parentSlug": null,
+              "definition": "An atom is the smallest unit of an element.",
+              "atoms": [
+                "An atom contains particles with electric charge.",
+                "A proton has a positive charge. An electron has a negative charge of equal size.",
+                "A neutral hydrogen atom has one proton and one electron. The two charges cancel.",
+                "A neutral atom that loses one electron gets a positive charge. The number of protons does not change."
+              ],
+              "example": {
+                "label": "a hydrogen atom",
+                "why": "The electron leaves. Only the positive charge of the proton remains. The number of protons stays the same."
+              },
+              "closing": {
+                "mode": "misrule",
+                "mistakenBelief": "An atom must gain a proton to get a positive charge."
+              },
+              "alternateNames": [],
+              "sources": [
+                "https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism"
+              ],
+              "parentId": null
+            }
+          ]
+        },
+        {
+          "id": "SCI-2",
+          "title": "How a bat finds a moth",
+          "statement": "Echolocation is a way to find an object from the sound that returns from it.",
+          "atoms": [
+            "Echolocation is a way to find an object from the sound that returns from it.",
+            "A bat makes a short call. Part of the sound returns when the sound hits a moth. This sound is an echo.",
+            "The delay is the time between the call and the echo. Sound goes to the moth and back to the bat.",
+            "At the same speed, sound takes less time to travel a shorter distance.",
+            "When the moth moves closer in the dark, the delay between the call and the echo decreases."
+          ],
+          "introMisconception": null,
+          "topics": [
+            {
+              "id": "SCI-2::echo",
+              "slug": "echo",
+              "term": "Echolocation",
+              "grain": "standalone",
+              "parentSlug": null,
+              "definition": "Echolocation is a way to find an object from the sound that returns from it.",
+              "atoms": [
+                "A bat makes a short call. Part of the sound returns when the sound hits a moth. This sound is an echo.",
+                "The delay is the time between the call and the echo. Sound goes to the moth and back to the bat.",
+                "At the same speed, sound takes less time to travel a shorter distance.",
+                "When the moth moves closer in the dark, the delay between the call and the echo decreases."
+              ],
+              "example": {
+                "label": "a bat and a moth",
+                "why": "The bat makes two calls. For the second call, the moth is closer. The sound travels a shorter distance in both directions."
+              },
+              "closing": {
+                "mode": "misrule",
+                "mistakenBelief": "A short delay means the moth is far away."
+              },
+              "alternateNames": [],
+              "sources": ["https://www.nps.gov/subjects/bats/echolocation.htm"],
+              "parentId": null
+            }
+          ]
+        },
+        {
+          "id": "SCI-3",
+          "title": "Why astronauts float in orbit",
+          "statement": "In free fall, gravity is the only force that acts on an object.",
+          "atoms": [
+            "In free fall, gravity is the only force that acts on an object.",
+            "A spacecraft in orbit moves forward as gravity pulls it toward Earth.",
+            "An astronaut lets go of a pen in a spacecraft in orbit. The pen and the spacecraft are in free fall.",
+            "The astronaut, the pen and the floor fall toward Earth at almost the same rate.",
+            "The pen stays near the hand for a short time. It appears to float because the floor falls with it. Gravity still acts on the pen."
+          ],
+          "introMisconception": null,
+          "topics": [
+            {
+              "id": "SCI-3::orbit",
+              "slug": "orbit",
+              "term": "Free fall",
+              "grain": "standalone",
+              "parentSlug": null,
+              "definition": "In free fall, gravity is the only force that acts on an object.",
+              "atoms": [
+                "A spacecraft in orbit moves forward as gravity pulls it toward Earth.",
+                "An astronaut lets go of a pen in a spacecraft in orbit. The pen and the spacecraft are in free fall.",
+                "The astronaut, the pen and the floor fall toward Earth at almost the same rate.",
+                "The pen stays near the hand for a short time. It appears to float because the floor falls with it. Gravity still acts on the pen."
+              ],
+              "example": {
+                "label": "an astronaut with a pen",
+                "why": "The astronaut lets go of a pen inside a spacecraft in orbit. The floor falls with the pen, so the gap between them stays almost the same."
+              },
+              "closing": {
+                "mode": "misrule",
+                "mistakenBelief": "Objects float in orbit because there is no gravity."
+              },
+              "alternateNames": [],
+              "sources": [
+                "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/"
+              ],
+              "parentId": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
