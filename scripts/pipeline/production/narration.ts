@@ -1,6 +1,6 @@
 import type { DesignMode } from "../../../src/pipeline/prompts/design-schema.ts";
 import type { InstructionPlan } from "../../../src/pipeline/prompts/instruction-plan.ts";
-import { reasoningGuide } from "../../../src/pipeline/prompts/worked-example.ts";
+import { pairedGuidance, reasoningGuide } from "../../../src/pipeline/prompts/worked-example.ts";
 
 const focusedNarration = [
   "Use three paragraphs. Keep the explanation under 100 words. Let the reasoning decide how much space each part needs.",
@@ -9,8 +9,9 @@ const focusedNarration = [
   "Third, name the idea and state what changes the decision. When a contrast is assigned, name both terms and tell how the same feature separates them. Otherwise teach the supported limit, correction or consequence. Make this paragraph useful on its own. No new case or unsupported facts.",
 ].join("\n");
 
-const declarativeNarration = (shortClips: boolean) =>
-  [
+function declarativeNarration(shortClips: boolean, paired: boolean) {
+  if (paired) return pairedGuidance;
+  return [
     shortClips
       ? "Use three paragraphs within the clip budget. Give each new sentence a new job. Keep the name for each object consistent."
       : "Use three paragraphs under 100 words in total. Give each new sentence a new job. Keep the name for each object consistent.",
@@ -18,6 +19,7 @@ const declarativeNarration = (shortClips: boolean) =>
     "In paragraph two, start with the event or given in design.demonstration. State it directly. Avoid asking listeners to imagine, picture or suppose anything. If the situation is hypothetical, use a plain conditional or an unnamed everyday case. Combine the setting and purpose where possible. State what happens and how the decisive fact explains it. Use the case once. Prefer one or two clear sentences, with more only when the reasoning needs them.",
     "Close with a rule that works on a changed case. Name the term. In a comparison, name both terms and say exactly which feature distinguishes them. Otherwise state the supported limit, correction or consequence. The closing paragraph must stand alone. Never add a second case.",
   ].join("\n");
+}
 
 export function narrationFor(
   plan: InstructionPlan,
@@ -34,7 +36,7 @@ export function narrationFor(
         ]
       : []),
     plan.modeling === "declarative"
-      ? declarativeNarration(shortClips)
+      ? declarativeNarration(shortClips, !!demo?.nonExample)
       : demo && mode === "focused"
         ? focusedNarration
         : demo

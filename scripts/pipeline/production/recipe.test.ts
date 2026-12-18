@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 import { productionArgs } from "./args.ts";
 import { locateProduction } from "./inspect.ts";
-import { replayRecipe, resolveProductionArgs } from "./recipe.ts";
+import { directInstruction, replayRecipe, resolveProductionArgs } from "./recipe.ts";
 import { runInWorkspace } from "./workspace.ts";
 
 async function sealed(...visual: string[]) {
@@ -75,12 +75,25 @@ it("inherits only the sealed artwork and respects explicit overrides and earlier
   await expect(replay("--academic", "/new")).rejects.toThrow(/integrity/);
 });
 
+it("pairs new short concepts without upgrading an earlier short recording", () => {
+  const root = mkdtempSync(join(tmpdir(), "lesson-mode-"));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const flags = ["--produce", "--goal", "Identify even numbers", "--out", "run"];
+  const fresh = productionArgs([...flags, "--live"], root);
+  expect(directInstruction(fresh)).toBe("paired");
+  const saved = { ...replayRecipe(fresh), directInstruction: "anchored" };
+  writeFileSync(join(root, "recipe.json"), JSON.stringify(saved));
+  expect(directInstruction({ ...fresh, replay: root })).toBe("anchored");
+});
+
 it("keeps the original presentation and writing budget across replays", async () => {
   const short = await sealed("--short-clips", "--style", "academic");
+  expect(short.recipe.directInstruction).toBe("paired");
   expect(short.recipe.shortClips).toBe(true);
   expect(await short.replay()).toMatchObject({ shortClips: true, style: "academic" });
   expect(await short.replay("--stop-after", "scripts")).toMatchObject({ shortClips: true });
   const legacy = await sealed("--continuous", "--style", "academic");
+  expect(legacy.recipe.directInstruction).toBe("anchored");
   expect(legacy.recipe.shortClips).toBeUndefined();
   expect((await legacy.replay()).shortClips).toBeUndefined();
 });

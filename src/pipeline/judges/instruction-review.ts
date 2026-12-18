@@ -34,6 +34,7 @@ const reply = z.strictObject({
   checks: z.array(assessment.extend({ id: z.string().min(1) })),
 });
 const applied = reply.extend({ demonstration: assessment, distinction: assessment });
+const paired = applied.extend({ rule: assessment, nonExample: assessment });
 
 function reviewTargets(plan: InstructionPlan) {
   const { design } = plan;
@@ -54,6 +55,10 @@ function reviewTargets(plan: InstructionPlan) {
     design: {
       learnerCan: design.learnerCan,
       bigIdea: design.bigIdea,
+      ...(design.selection.rule && {
+        objective: design.selection.objective,
+        rule: design.selection.rule,
+      }),
       steps: design.steps.map(({ paragraph, sourceIds, purpose }) => ({
         paragraph,
         sourceIds,
@@ -63,36 +68,57 @@ function reviewTargets(plan: InstructionPlan) {
   };
 }
 
-const fullEvidence = (worked: boolean, applications: readonly string[]) => [
+type Demonstration = NonNullable<InstructionPlan["design"]>["demonstration"];
+
+const fullEvidence = (worked: Demonstration, applications: readonly string[]) => [
   "First state in your reason what the quoted words explicitly teach. Check it against both the objective and the learner’s goal. Never infer an unstated claim, condition or reasoning step from the plan, example notes or your knowledge. Treat a misconception as an error requiring correction.",
   "Check every assigned move in design.steps. For an assigned example, verify that the script uses that case and shows why the result follows. Fail if it substitutes another case or assumes the listener knows the setup.",
   ...(worked
     ? [
         "Verify the demonstration in paragraph 2 against the selected case, not just the definition. Reconstruct the setup, task, action and result. Fail any missing link or unexplained change. Givens illustrate the rule and are never evidence for factual claims.",
         "Check paragraph 3 on its own. Name the deciding feature that lets a learner handle an unfamiliar case. Fail a bare repetition, an unnamed alternative when two terms are contrasted, or a reference to an earlier part that cannot stand alone.",
-        'Return only {"checks":[{"id":"objective ID","pass":true,"evidence":"entire paragraph verbatim","reason":"specific rationale"}],"demonstration":{"pass":true,"evidence":"entire paragraph 2 verbatim","reason":"worked reasoning"},"distinction":{"pass":true,"evidence":"entire paragraph 3 verbatim","reason":"deciding feature"}}. Mark any defect false.',
+        `Return only {"checks":[{"id":"objective ID","pass":true,"evidence":"entire paragraph verbatim","reason":"specific rationale"}],"demonstration":{"pass":true,"evidence":"entire paragraph 2 verbatim","reason":"worked reasoning"},"distinction":{"pass":true,"evidence":"entire paragraph 3 verbatim","reason":"deciding feature"}${worked.nonExample ? ',"rule":{"pass":true,"evidence":"entire paragraph 1 verbatim","reason":"condition and decision"},"nonExample":{"pass":true,"evidence":"entire paragraph 3 verbatim","reason":"change, different outcome and explanation"}' : ""}}. Mark any defect false.`,
       ]
     : applications.length
       ? [applicationPrompt]
       : [
           'Return only JSON matching {"checks":[{"id":"objective ID","pass":true,"evidence":"entire paragraph verbatim","reason":"specific rationale"}]}.',
         ]),
+  ...(worked?.nonExample
+    ? [
+        "Assess rule and nonExample independently of objective coverage.",
+        "For rule, reconstruct from paragraph 1 the observable decision in design.objective, its deciding condition and what follows. Fail an unstated rule, a vague learning goal or a different subject. For demonstration verify that paragraph 2 actually uses that condition to justify the positive decision.",
+        "For nonExample, identify what changed from paragraph 2, the different decision and why the same rule produces it. All three must be audible in paragraph 3 and agree with the approved variation. Fail a repeated definition, generic limit, second positive, unrelated situation or a conclusion the facts do not warrant. A reader inventing a possible contrast cannot supply missing narration.",
+      ]
+    : []),
   "Give one check per objective. Copy each ID exactly. For a pass, quote the full paragraph that teaches it, counting blank-line-separated paragraphs from 1. Its sourceIds must include the objective ID. Where several apply, cite the strongest one and check every use.",
   "For a failure quote the full defective paragraph, or use null for absent material. Identify the paragraph and explain what to change. Keep each reason under 800 characters.",
 ];
 
-function teachingChecks(result: unknown, script: string) {
-  const { demonstration, distinction, checks } = applied.parse(result);
+function teachingChecks(result: unknown, script: string, worked: NonNullable<Demonstration>) {
+  const pair = worked.nonExample ? paired.parse(result) : null;
+  const review = pair ?? applied.parse(result);
   const paragraphs = paragraphsOf(script);
-  const moves = [
-    { id: "demonstration", ...demonstration },
-    { id: "distinction", ...distinction },
-  ];
-  for (const [i, move] of moves.entries()) {
-    if (move.evidence === null ? move.pass : move.evidence !== paragraphs[i + 1])
-      throw new Error(`Expected paragraph ${i + 2} for ${move.id}`);
+  function move(id: string, paragraph: number, check: z.infer<typeof assessment>) {
+    if (check.evidence === null ? check.pass : check.evidence !== paragraphs[paragraph - 1])
+      throw new Error(`Expected paragraph ${paragraph} for ${id}`);
+    return { id, ...check };
   }
-  return { checks, moves };
+  const moves = [
+    move("demonstration", 2, review.demonstration),
+    move("distinction", 3, review.distinction),
+  ];
+  if (pair) {
+    moves.unshift(move("rule", 1, pair.rule));
+    const other = move("nonExample", 3, pair.nonExample);
+    if (other.pass && paragraphs.slice(0, 2).includes(paragraphs[2] ?? "")) {
+      other.pass = false;
+      other.reason =
+        "Replace the repeated paragraph with the changed condition, different result and reason.";
+    }
+    moves.push(other);
+  }
+  return { checks: review.checks, moves };
 }
 
 function checkParagraphs(
@@ -115,10 +141,10 @@ function checkParagraphs(
 function readChecks(
   result: unknown,
   script: string,
-  worked: boolean,
+  worked: Demonstration,
   applications: readonly string[],
 ) {
-  if (worked) return teachingChecks(result, script);
+  if (worked) return teachingChecks(result, script, worked);
   if (!applications.length) return { ...reply.parse(result), moves: [] };
   const extended = reply.extend({ applications: applicationSchema }).parse(result);
   return {
@@ -139,7 +165,7 @@ function verdict(
   const { checks, moves } = readChecks(
     result,
     script,
-    stage === "instruction" && !!design?.demonstration,
+    stage === "instruction" ? design?.demonstration : undefined,
     applications,
   );
   const missing = new Set(ids);
@@ -175,7 +201,7 @@ export async function reviewInstruction(
 ): Promise<GateResult> {
   const ids = plan.objectives.map((objective) => objective.id);
   const applications = stage === "depth" && plan.design ? (plan.applicationIds ?? []) : [];
-  const worked = stage === "instruction" && !!plan.design?.demonstration;
+  const worked = stage === "instruction" ? plan.design?.demonstration : undefined;
   if (!ids.length || ids.some((id) => !id.trim()) || new Set(ids).size !== ids.length)
     throw new Error("Instruction review requires distinct, nonempty objective IDs");
   return readReply(
@@ -204,7 +230,10 @@ ${wrapUntrusted("course", JSON.stringify(reviewTargets(plan)))}
 
 SCRIPT
 ${wrapUntrusted("lesson-text", script)}`,
-      maxTokens: Math.min(16000, 512 + 400 * (ids.length + applications.length + (worked ? 2 : 0))),
+      maxTokens: Math.min(
+        16000,
+        512 + 400 * (ids.length + applications.length + (worked?.nonExample ? 4 : worked ? 2 : 0)),
+      ),
       cacheSystem: true,
     },
     (text) => verdict(text, stage, ids, script, plan.design, applications),

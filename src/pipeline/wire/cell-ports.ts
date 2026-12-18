@@ -24,7 +24,7 @@ import type { ModelFor } from "../models.ts";
 import { allocationFor } from "../prompts/instruction-plan.ts";
 import { writerTypeOf } from "../prompts/topic-type.ts";
 import { wrapUntrusted } from "../prompts/untrusted.ts";
-import { planForWriter } from "../prompts/worked-example.ts";
+import { exampleDetails, pairedGuidance, planForWriter } from "../prompts/worked-example.ts";
 import { writerPromptFor } from "../prompts/writer-prompt.ts";
 import { failureDossier } from "../repair/dossier.ts";
 import type { Tier1Verdict } from "../repair/editor.ts";
@@ -67,6 +67,7 @@ function futureScansFor(ctx: GateContext, gates: GateResult[]): FutureScan[] {
 export function cellPortsFor(input: CellPortsInput): CellPorts {
   const { course, cell, llm, signal, format = "course" } = input;
   const plan = input.prompt.instructionPlan;
+  const design = plan?.design;
   const allocation = allocationFor(cell.id, plan);
   const contextFor = (draft: Draft): GateContext => ({ course, cell, draft, allocation });
   const allGates = new WeakMap<Draft, GateResult[]>();
@@ -168,6 +169,18 @@ export function cellPortsFor(input: CellPortsInput): CellPorts {
       checker: input.modelFor("scriptAccuracyJudge"),
     },
     ...(initial ? { initial } : {}),
+    ...(design?.demonstration?.nonExample && {
+      exampleOverride: [
+        pairedGuidance,
+        wrapUntrusted(
+          "course",
+          JSON.stringify({
+            selection: { objective: design.selection.objective, rule: design.selection.rule },
+            demonstration: exampleDetails(design.demonstration),
+          }),
+        ),
+      ].join("\n"),
+    }),
     generate: (dossier, writerModel) => generate(dossier, writerModel),
     edit: makeEdit(llm, {
       format,

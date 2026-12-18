@@ -16,7 +16,7 @@ const limit = z.int().nonnegative().optional();
 export const instructionMode = z.union([z.boolean(), z.enum(["planned", ...designModes])]);
 export type InstructionMode = z.infer<typeof instructionMode>;
 
-export const currentInstruction = "anchored";
+export const currentInstruction = "paired";
 
 export function usesEarlierExamples(mode: DesignMode) {
   return mode === "sequenced" || focused(mode);
@@ -55,7 +55,8 @@ function recordedRecipe(args: ProductionArgs) {
 }
 
 export function directInstruction(args: ProductionArgs) {
-  return args.replay ? (recordedRecipe(args)?.directInstruction ?? false) : currentInstruction;
+  if (args.replay) return recordedRecipe(args)?.directInstruction ?? false;
+  return args.shortClips ? currentInstruction : "anchored";
 }
 
 export function practiceSettings(args: ProductionArgs) {

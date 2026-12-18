@@ -9,8 +9,13 @@ export const designModes = [
   "generalized",
   "reasoned",
   "anchored",
+  "paired",
 ] as const;
 export type DesignMode = (typeof designModes)[number];
+
+export function anchored(mode: unknown) {
+  return mode === "anchored" || mode === "paired";
+}
 
 export function focused(mode: DesignMode) {
   return (
@@ -18,7 +23,7 @@ export function focused(mode: DesignMode) {
     mode === "declarative" ||
     mode === "generalized" ||
     mode === "reasoned" ||
-    mode === "anchored"
+    anchored(mode)
   );
 }
 
@@ -30,6 +35,8 @@ export const exampleReview = z.strictObject({
   reasoning: verdict,
   clarity: verdict,
   distinction: verdict,
+  decision: verdict.optional(),
+  nonExample: verdict.optional(),
 });
 export const exampleProposal = z.strictObject({
   kind: z.enum(["assigned", "illustration", "application"]),
@@ -41,6 +48,7 @@ export const exampleProposal = z.strictObject({
   result: note,
   why: note,
   distinction: note,
+  nonExample: z.strictObject({ change: note, result: note, why: note }).optional(),
 });
 const workedExample = exampleProposal.extend({ review: exampleReview });
 export type WorkedExample = z.infer<typeof workedExample>;
@@ -50,6 +58,7 @@ const choice = z.strictObject({
   support: refs,
   example: note.nullable(),
   objective: note,
+  rule: note.optional(),
   meaning: note,
   rationale: note,
 });
@@ -71,6 +80,11 @@ export const designSchema = z.strictObject({
   steps: sequence,
 });
 export type ScriptDesign = z.infer<typeof designSchema>;
+
+export function designMode(design: ScriptDesign): DesignMode {
+  if (design.selection.rule) return "paired";
+  return design.demonstration === undefined ? "grounded" : "worked";
+}
 
 export function selectedIds(c: ScriptDesign["selection"]) {
   return [c.primary, ...c.support, ...(c.example && c.example !== c.primary ? [c.example] : [])];

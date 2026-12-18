@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import type { Course } from "../../../src/pipeline/course/types.ts";
+import { anchored } from "../../../src/pipeline/prompts/design-schema.ts";
 import type { Reasoning } from "../../../src/pipeline/prompts/instruction-plan.ts";
 import { readJsonFile } from "../../../src/pipeline/run/json-file.ts";
 import type { InstructionMode } from "./recipe.ts";
@@ -27,12 +28,12 @@ export type ReasoningMap = ReadonlyMap<string, Reasoning>;
 
 export function reasoningFor(course: Course, dir: string, mode: InstructionMode): ReasoningMap {
   const result = new Map<string, Reasoning>();
-  if ((mode !== "reasoned" && mode !== "anchored") || !existsSync(join(dir, "01-scope.json")))
+  if ((mode !== "reasoned" && !anchored(mode)) || !existsSync(join(dir, "01-scope.json")))
     return result;
   const { brief } = scope.parse(readJsonFile(join(dir, "01-scope.json")));
   for (const id of course.topicById.keys())
     result.set(id, {
-      ...(mode === "anchored" && { opening: "integrated" }),
+      ...(anchored(mode) && { opening: "integrated" }),
       goal: brief.goal,
       success: brief.evidence,
       steps: [],

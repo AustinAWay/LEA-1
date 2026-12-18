@@ -1,7 +1,7 @@
 import { topicOf } from "../course/cells.ts";
 import type { Cell, Course } from "../course/types.ts";
 import { assignedFacts } from "./assessment/teaching-sources.ts";
-import type { DesignMode } from "./design-schema.ts";
+import { anchored, type DesignMode } from "./design-schema.ts";
 import type { InstructionPlan } from "./instruction-plan.ts";
 import { writerTypeOf } from "./topic-type.ts";
 
@@ -11,10 +11,7 @@ export function withApplications(
   mode: DesignMode,
   plan: InstructionPlan,
 ): InstructionPlan {
-  if (
-    (mode !== "generalized" && mode !== "reasoned" && mode !== "anchored") ||
-    cell.kind !== "topic"
-  )
+  if ((mode !== "generalized" && mode !== "reasoned" && !anchored(mode)) || cell.kind !== "topic")
     return plan;
   const topic = topicOf(course, cell.id);
   const targets = new Set(

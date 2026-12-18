@@ -109,6 +109,7 @@ it.each(["check teaching moves (topic)", "instruction review (instruction)"])(
       expect(req?.user).not.toContain("The result follows from the givens.");
     }
     expect(requests[edit]?.user).toContain("State why the second leg counts.");
+    expect(requests[edit]?.user).toContain('"nonExample"');
     expect(requests.filter((r) => r.label === `output-screen ${topic.id}`)).toHaveLength(1);
   },
 );

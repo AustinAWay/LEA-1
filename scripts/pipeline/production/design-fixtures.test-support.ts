@@ -5,6 +5,7 @@ import { fencedAfter } from "../../../src/pipeline/model/stand-ins/content-model
 const source = z.object({ id: z.string() });
 const input = z.object({
   primary: z.string(),
+  paired: z.boolean().optional(),
   example: z.string().nullable(),
   facts: z.array(source),
   assigned: z.array(z.object({ paragraph: z.number(), required: z.array(z.string()) })),
@@ -19,14 +20,17 @@ const planSchema = z.object({
 type Request = { label: string; user: string; system: string };
 
 function planFixture({ label, user }: Request) {
-  const { primary, example, facts, assigned } = input.parse(JSON.parse(fencedAfter(user, "INPUT")));
+  const { primary, example, facts, assigned, paired } = input.parse(
+    JSON.parse(fencedAfter(user, "INPUT")),
+  );
   const support = facts.map((f) => f.id).filter((id) => id !== primary && id !== example);
   if (label === "select teaching facts")
     return {
       primary,
       example,
       support,
-      objective: "Explain the rule",
+      objective: paired ? "Decide which stretches add to the total." : "Explain the rule",
+      ...(paired && { rule: "Only a stretch traveled adds to the total." }),
       meaning: "The given definition",
       rationale: "Show the operation",
     };
@@ -68,12 +72,20 @@ function reviewFixture(user: string) {
 
 function caseFixture({ label, user }: Request) {
   const pass = { pass: true, reason: "The result follows from the givens." };
+  const data = JSON.parse(fencedAfter(user, "INPUT"));
+  const { rule } = z.object({ rule: z.string().optional() }).parse(data);
   if (label === "review worked example")
-    return { support: pass, reasoning: pass, clarity: pass, distinction: pass };
+    return {
+      support: pass,
+      reasoning: pass,
+      clarity: pass,
+      distinction: pass,
+      ...(rule && { decision: pass, nonExample: pass }),
+    };
   const { primary, example, facts } = input
     .pick({ primary: true, example: true })
     .extend({ facts: z.array(source.extend({ statement: z.string() })) })
-    .parse(JSON.parse(fencedAfter(user, "INPUT")));
+    .parse(data);
   return {
     kind: example ? "assigned" : "illustration",
     sourceIds: [...new Set(example ? [primary, example] : [primary])],
@@ -84,6 +96,13 @@ function caseFixture({ label, user }: Request) {
     result: "The total includes every part.",
     why: "Each part contributes.",
     distinction: "The total is larger than a single part.",
+    ...(rule && {
+      nonExample: {
+        change: "Stop before traveling the second stretch.",
+        result: "Only the first stretch counts.",
+        why: "An untraveled stretch adds nothing.",
+      },
+    }),
   };
 }
 
@@ -99,7 +118,12 @@ export function designFixture(request: Request) {
       evidence: paragraphs[i],
       reason: "Fully explained.",
     });
-    return { ...reviewFixture(user), demonstration: check(1), distinction: check(2) };
+    return {
+      ...reviewFixture(user),
+      demonstration: check(1),
+      distinction: check(2),
+      ...(system.includes('"nonExample"') && { rule: check(0), nonExample: check(2) }),
+    };
   }
   if (label.startsWith("instruction review")) return reviewFixture(user);
   if (label !== "clarity review") return null;
