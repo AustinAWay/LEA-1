@@ -1,3 +1,4 @@
+import { inSpanish } from "../language.ts";
 import type { ScriptCell } from "../run/scripts/script-cell.ts";
 
 const PAUSE_AFTER_TOPIC_SEC = 0.8;
@@ -23,7 +24,7 @@ interface TimedSegment {
 }
 
 const segmentTitle = (cell: ScriptCell): string =>
-  cell.kind === "topic" ? cell.term : `Recap: ${cell.term}`;
+  cell.kind === "topic" ? cell.term : `${inSpanish() ? "Repaso" : "Recap"}: ${cell.term}`;
 
 export function pauseAfter(cell: ScriptCell, next: ScriptCell | undefined): number {
   return (
@@ -94,6 +95,10 @@ function metadataText(value: string) {
   return value.replace(/[\r\n\0]+/gu, " ").replace(/[\\;#=]/gu, "\\$&");
 }
 
+function chapterTitle(unit: number, title: string) {
+  return `${inSpanish() ? "Unidad" : "Unit"} ${unit}: ${title}`;
+}
+
 export function ffMetadata(title: string, units: readonly UnitChapter[]): string {
   const lines = [";FFMETADATA1", `title=${metadataText(title)}`];
   for (const u of units) {
@@ -102,14 +107,14 @@ export function ffMetadata(title: string, units: readonly UnitChapter[]): string
       "TIMEBASE=1/1000",
       `START=${Math.trunc(u.start * 1000)}`,
       `END=${Math.trunc(u.end * 1000)}`,
-      `title=Unit ${u.unit}: ${metadataText(u.title)}`,
+      `title=${metadataText(chapterTitle(u.unit, u.title))}`,
     );
   }
   return `${lines.join("\n")}\n`;
 }
 
 export function chaptersText(units: readonly UnitChapter[]): string {
-  return `${units.map((u) => `${clock(u.start)} Unit ${u.unit}: ${u.title}`).join("\n")}\n`;
+  return `${units.map((u) => `${clock(u.start)} ${chapterTitle(u.unit, u.title)}`).join("\n")}\n`;
 }
 
 export function transcriptMarkdown(
@@ -117,12 +122,13 @@ export function transcriptMarkdown(
   segments: readonly Segment[],
   scriptOf: (n: number) => string,
 ): string {
-  const blocks = [`# ${title} (narration transcript)`];
+  const transcript = inSpanish() ? "transcripción de la narración" : "narration transcript";
+  const blocks = [`# ${title} (${transcript})`];
   let unit: number | null = null;
   for (const s of segments) {
     if (s.unit !== unit) {
       unit = s.unit;
-      blocks.push(`## Unit ${s.unit}: ${s.unitTitle}`);
+      blocks.push(`## ${chapterTitle(s.unit, s.unitTitle)}`);
     }
     blocks.push(`### ${clock(s.start)} ${s.title}`, scriptOf(s.n).trim());
   }

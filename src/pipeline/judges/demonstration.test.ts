@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { topicOf } from "../course/cells.ts";
+import { withContentLanguage } from "../language.ts";
 import { instructionPlan } from "../prompts/instruction-plan.ts";
 import { fixtureCourse } from "../run/fixture-course.ts";
 import { demonstrationGate } from "./demonstration.ts";
@@ -35,4 +36,27 @@ it("accepts the same digits in spoken form and flags an added digit", () => {
   expect(demonstrationGate(plan, script).pass).toBe(true);
   expect(demonstrationGate(plan, script.replace("seven", "eleven")).pass).toBe(false);
   expect(demonstrationGate(plan, script.replace("\n\n", " ")).pass).toBe(false);
+});
+
+it("compares Spanish spoken counts to the assigned figures and original source words", () => {
+  const plan = memoryPlan(["Compare 21, 22, 31 and four."]);
+  withContentLanguage("es", () => {
+    const script =
+      "Una lista.\n\nHay veintiún vasos, veintidós tazas, treinta y una copas y cuatro platos.\n\nEl total.";
+    expect(demonstrationGate(plan, script).pass).toBe(true);
+    expect(demonstrationGate(plan, script.replace("veintidós", "veintitrés"))).toMatchObject({
+      pass: false,
+      detail: expect.stringContaining("23"),
+    });
+    expect(demonstrationGate(plan, script.replace("treinta y una", "treinta y cuatro")).pass).toBe(
+      false,
+    );
+  });
+});
+
+it("keeps Spanish and English readings of once separate", () => {
+  const plan = memoryPlan([]);
+  const gate = (example: string) => demonstrationGate(plan, `A.\n\n${example}\n\nB.`);
+  expect(gate("She did it once.").pass).toBe(true);
+  expect(withContentLanguage("es", () => gate("Hay once vasos.").pass)).toBe(false);
 });

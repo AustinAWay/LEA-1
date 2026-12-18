@@ -14,9 +14,9 @@ import {
   type Passage,
   publisher,
   type Target,
-  terms,
   usableTier,
 } from "./atom-library.ts";
+import { evidenceTerms, terms } from "./atom-terms.ts";
 import type { AtomEvidence, AtomResearch, PassageDecision, SourceAudit } from "./atom-types.ts";
 import { independenceProblem } from "./independence.ts";
 
@@ -142,8 +142,8 @@ function classify(target: Target, candidates: ReadonlyMap<string, Passage>, reco
   return { status: "corroborated", reason: record.reason, evidence, audit } as const;
 }
 
-function closestWindow(text: string, statement: string) {
-  const wanted = new Set(terms(statement));
+function closestWindow(text: string, target: Target) {
+  const wanted = new Set(evidenceTerms(target));
   let best = 0;
   let offset = 0;
   for (let start = 0; start < text.length; start += MAX_PASSAGE_CHARS / 2) {
@@ -170,7 +170,7 @@ function windowFor(passage: Passage, target: Target): Passage {
             Math.floor((start + end - MAX_PASSAGE_CHARS) / 2),
           ),
         )
-      : closestWindow(passage.text, target.claim.statement);
+      : closestWindow(passage.text, target);
   return { ...passage, offset, text: passage.text.slice(offset, offset + MAX_PASSAGE_CHARS) };
 }
 

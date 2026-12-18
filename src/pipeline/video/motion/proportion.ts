@@ -1,4 +1,5 @@
-import { fitText, writeText } from "./layout.ts";
+import { inSpanish } from "../../language.ts";
+import { decimal, fitText, writeText } from "./layout.ts";
 import {
   at,
   disc,
@@ -44,7 +45,7 @@ function dotGrid(part: number, total: number, time: number) {
 export function percentOf(part: number, total: number) {
   const tenths = Math.round((1000 * part) / total);
   const exact = tenths * total === 1000 * part;
-  return `${exact ? "=" : "≈"} ${tenths / 10}%`;
+  return `${exact ? "=" : "≈"} ${decimal(tenths / 10)}${inSpanish() ? " %" : "%"}`;
 }
 
 export function proportion(scene: Proportion, time: number) {

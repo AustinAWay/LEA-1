@@ -32,13 +32,14 @@ async function synthesize(ctx: VoiceContext, course: Course, scripts: Scripts) {
       run,
       scripts,
       audioDir,
-      language: "en",
+      language: args.language,
       shortClips: !!course.shortClips,
       profile,
     });
     return;
   }
   const { results, pins, voice } = await voiceScripts({
+    language: args.language,
     courseFile: course.file,
     profile: args.voice ?? undefined,
     apiKey: env.CARTESIA_API_KEY,

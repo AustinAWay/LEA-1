@@ -17,6 +17,7 @@ import type { FutureScan } from "../judges/future-term.ts";
 import { reviewInstruction } from "../judges/instruction-review.ts";
 import { orderedJudges } from "../judges/ordered-judges.ts";
 import { createPaidGates } from "../judges/paid-judges.ts";
+import { inSpanish } from "../language.ts";
 import type { Effort } from "../llm/writer.ts";
 import type { ModelRunner } from "../model/types.ts";
 import type { ModelFor } from "../models.ts";
@@ -32,6 +33,7 @@ import { chooseTopicType } from "../repair/retype.ts";
 import type { CellPorts, Take } from "../repair/types.ts";
 import type { PromptPair } from "../run/types.ts";
 import { judgeContextFor } from "./judge-context.ts";
+import { spanishChecks } from "./spanish.ts";
 
 const FUTURE_GATES = new Set(["upcomingTopics", "upcomingAlias"]);
 export const SESSION_MAX_WORDS = 150;
@@ -74,8 +76,9 @@ export function cellPortsFor(input: CellPortsInput): CellPorts {
     const computed = runDeterministicGates(contextFor(draft));
     if (input.prompt.directInstruction)
       computed.push(directInstructionGate(draft.script, plan?.modeling));
-    if (input.prompt.instructionPlan?.design && cell.kind === "topic")
-      computed.push(demonstrationGate(input.prompt.instructionPlan, draft.script));
+    if (plan?.design && cell.kind === "topic") computed.push(demonstrationGate(plan, draft.script));
+    if (inSpanish())
+      computed.push(...spanishChecks(contextFor(draft), input.prompt.directInstruction));
     allGates.set(draft, computed);
     return computed;
   };

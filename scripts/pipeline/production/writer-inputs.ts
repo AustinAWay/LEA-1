@@ -9,6 +9,7 @@ import type {
   CourseLesson,
   CourseTopic,
 } from "../../../src/pipeline/course/types.ts";
+import { inSpanish } from "../../../src/pipeline/language.ts";
 import { withApplications } from "../../../src/pipeline/prompts/application.ts";
 import type { DesignMode, ScriptDesign } from "../../../src/pipeline/prompts/design-schema.ts";
 import { instructionPlan } from "../../../src/pipeline/prompts/instruction-plan.ts";
@@ -23,6 +24,7 @@ import { buildTopicPrompt } from "../../../src/pipeline/prompts/topic-prompt.ts"
 import { wrapUntrusted } from "../../../src/pipeline/prompts/untrusted.ts";
 import { planForWriter } from "../../../src/pipeline/prompts/worked-example.ts";
 import { writerPromptFor } from "../../../src/pipeline/prompts/writer-prompt.ts";
+import { spanishProse } from "../../../src/pipeline/reading/spanish.ts";
 import { cellFileName } from "../../../src/pipeline/run/cells.ts";
 import { promptFileName, writeDryRunPrompts } from "../../../src/pipeline/run/dry-run.ts";
 import { inputsHash, promptSha256, sha256 } from "../../../src/pipeline/run/inputs-hash.ts";
@@ -44,7 +46,7 @@ const originalPrompt: PromptBuilder = (course, cell) =>
   writerPromptFor(course, cell, writerProfile.format);
 
 const directPrompt: PromptBuilder = (course, cell) => {
-  const original = originalPrompt(course, cell);
+  const original = writerPromptFor(course, cell, writerProfile.format, "separate");
   const shape =
     cell.kind === "lesson"
       ? "Introduce the lesson separately. Name the common idea, distinguish its members and close. Do not quiz or recap."
@@ -144,6 +146,16 @@ function factualLesson(lesson: CourseLesson) {
 }
 
 function writerCourse(input: Course) {
+  if (inSpanish()) {
+    const titles = [
+      input.file.courseName,
+      ...input.file.units.map((unit) => unit.title),
+      ...Array.from(input.lessonById.values(), (lesson) => lesson.title),
+      ...input.order.map((row) => row.term),
+    ];
+    const invalid = titles.find((title) => spanishProse(title));
+    if (invalid) throw new Error(`Revisa el título en español: ${invalid}`);
+  }
   const units = input.file.units.map((unit) => ({
     ...unit,
     lessons: unit.lessons.map(factualLesson),
@@ -228,7 +240,7 @@ function groundedPrompt(
   if ((mode !== "grounded") !== (design.demonstration !== undefined))
     throw new Error(`Unexpected example plan version for ${cell.id}`);
   const plan = withApplications(course, cell, mode, applyDesign(course, cell, design, context));
-  const original = originalPrompt(course, cell);
+  const original = writerPromptFor(course, cell, writerProfile.format, "separate");
   const topic = cell.kind === "topic";
   const user = topic
     ? buildTopicPrompt(course, cell.id, writerProfile.format, plan)

@@ -58,6 +58,7 @@ function attempt(args: ProductionArgs, log: (line: string) => void) {
     const events = [...costs.values()];
     const state = {
       format: "production-run-v1",
+      language: args.language,
       directory: relativePath,
       startedAt,
       ...(result

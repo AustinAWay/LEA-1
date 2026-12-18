@@ -1,8 +1,10 @@
+import { type ContentLanguage, inSpanish } from "../language.ts";
 import { CODE_RULES } from "./code-rules.ts";
 import { MATH_RULES } from "./math-rules.ts";
 import { NUMBER_RULES } from "./number-rules.ts";
 import { entryFor, type LexiconEntry } from "./pronunciation.ts";
 import { NoSpokenForm, type SpeechRule } from "./rule.ts";
+import { SPANISH_RULES } from "./spanish-rules.ts";
 
 interface Span {
   readonly displayStart: number;
@@ -18,21 +20,29 @@ export interface SpokenText {
   readonly problems: readonly string[];
 }
 
-const RULES: readonly SpeechRule[] = [...MATH_RULES, ...CODE_RULES, ...NUMBER_RULES];
-const RULE_CANDIDATES = [...new Set(RULES.map(({ pattern }) => pattern.flags))].map(
-  (flags) =>
-    new RegExp(
-      RULES.filter(({ pattern }) => pattern.flags === flags)
-        .map(({ pattern }) => pattern.source)
-        .join("|"),
-      flags,
-    ),
-);
+function compile(rules: readonly SpeechRule[]) {
+  const candidates = [...new Set(rules.map(({ pattern }) => pattern.flags))].map(
+    (flags) =>
+      new RegExp(
+        rules
+          .filter(({ pattern }) => pattern.flags === flags)
+          .map(({ pattern }) => pattern.source)
+          .join("|"),
+        flags,
+      ),
+  );
+  return { rules, candidates };
+}
+
+const SPEECH = {
+  en: compile([...MATH_RULES, ...CODE_RULES, ...NUMBER_RULES]),
+  es: compile(SPANISH_RULES),
+};
 const BRACKETS = new Set(["(", ")", "[", "]", "{", "}"]);
 const SPEAKABLE = /[\p{L}\s'’.,;:!?"“”‘\-–—…]/u;
 const ABBREVIATION = /(?<![\p{L}\d])[A-Z]{2,}(?![\p{L}\d])/uy;
 const WORD_CHAR = /[\p{L}\p{N}]/u;
-const LETTER = /\p{L}/u;
+const LETTER = /[\p{L}\p{M}]/u;
 
 interface Cursor {
   readonly display: string;
@@ -73,13 +83,14 @@ function say(cursor: Cursor, from: number, to: number, said: string, span: boole
 function matchAt(
   display: string,
   index: number,
+  { rules, candidates }: ReturnType<typeof compile>,
 ): { rule: SpeechRule; match: RegExpExecArray } | null {
-  const candidate = RULE_CANDIDATES.some((pattern) => {
+  const candidate = candidates.some((pattern) => {
     pattern.lastIndex = index;
     return pattern.test(display);
   });
   if (!candidate) return null;
-  for (const rule of RULES) {
+  for (const rule of rules) {
     rule.pattern.lastIndex = index;
     const match = rule.pattern.exec(display);
     if (match && match.index === index && match[0].length > 0) return { rule, match };
@@ -128,11 +139,16 @@ function speakCharacter(cursor: Cursor, char: string, index: number): void {
   say(cursor, index, index + char.length, char, false);
 }
 
-export function toSpoken(display: string, lexicon: readonly LexiconEntry[] = []): SpokenText {
+export function toSpoken(
+  display: string,
+  lexicon: readonly LexiconEntry[] = [],
+  language: ContentLanguage = inSpanish() ? "es" : "en",
+): SpokenText {
   const cursor: Cursor = { display, spoken: "", spans: [], problems: new Set(), math: new Map() };
+  const speech = SPEECH[language];
   let index = 0;
   while (index < display.length) {
-    const found = matchAt(display, index);
+    const found = matchAt(display, index, speech);
     const width = found
       ? speakRule(cursor, index, found)
       : speakAbbreviation(cursor, display, index, lexicon);

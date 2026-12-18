@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { ffmpegPath } from "../../audio/process.ts";
+import { inSpanish } from "../../language.ts";
 import { FPS, FRAME_HEIGHT, FRAME_WIDTH } from "./frames.ts";
 import { AUDIO_HZ } from "./track.ts";
 
@@ -52,6 +53,7 @@ export function ffmpegArguments(files: Sources) {
     ...(files.academic ? ["-af", `loudnorm=I=-16:LRA=9:TP=-2.5,aresample=${AUDIO_HZ}`] : []),
     ...["-c:a", "aac", "-b:a", files.academic ? "192k" : "128k"],
     ...["-c:s", "mov_text", "-disposition:s:0", "default"],
+    ...(inSpanish() ? ["-metadata:s:a:0", "language=spa", "-metadata:s:s:0", "language=spa"] : []),
     ...["-movflags", "+faststart", "-f", "mp4", files.output],
   ];
 }

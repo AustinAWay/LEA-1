@@ -1,4 +1,5 @@
 import type { DraftMap } from "../../atoms/mapping/stages.ts";
+import { inSpanish } from "../../language.ts";
 import { publisher, usableTier } from "../../research/claims/atom-library.ts";
 import type { AtomClaim, AtomResearchRun, AtomSource } from "../../research/claims/atom-types.ts";
 import { supportFor } from "../../research/claims/support.ts";
@@ -36,9 +37,17 @@ export function claimsFor(topics: readonly Topic[]): AtomClaim[] {
       : t.atoms.flatMap((a) => {
           if (a.status === "dropped") return [];
           const { id, statement, kind, quote, passageId, madeBy, embedding } = a;
-          return [
-            { id, topic: t.draft.name, statement, kind, quote, passageId, madeBy, embedding },
-          ];
+          const claim = {
+            id,
+            topic: t.draft.name,
+            statement,
+            kind,
+            quote,
+            passageId,
+            madeBy,
+            embedding,
+          };
+          return [inSpanish() ? { ...claim, topicPassages: t.draft.evidence } : claim];
         }),
   );
 }

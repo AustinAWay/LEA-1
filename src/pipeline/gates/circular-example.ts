@@ -1,5 +1,5 @@
 import { labelAlternatives, norm } from "../course/term-variants.ts";
-
+import { inSpanish } from "../language.ts";
 import { gateResult } from "./gate-result.ts";
 import { splitOnTerminators } from "./text.ts";
 
@@ -19,7 +19,12 @@ const english = grammar(
   "it that there these this those which who",
   "a an that the these this those",
 );
-
+const spanish = grammar(
+  "es son",
+  "clase de el forma la las los otra otro tipo un una unas unos",
+  "aquello esa esas ese eso esos esta estas este esto estos",
+  "el esa ese esta este la las los un una",
+);
 type Grammar = typeof english;
 type Result = "circular" | "echo";
 
@@ -75,7 +80,7 @@ export function checkExampleReasoning(script: string, term: string, childTerms: 
   const vocabulary = (name: string) => labelAlternatives(name).map(norm).filter(Boolean);
   const labels = vocabulary(term);
   const subtypes = childTerms.flatMap(vocabulary);
-  const syntax = english;
+  const syntax = inSpanish() ? spanish : english;
   const results: Record<Result, string[]> = { circular: [], echo: [] };
   for (const line of splitOnTerminators(script)) {
     const words = norm(line).split(" ");

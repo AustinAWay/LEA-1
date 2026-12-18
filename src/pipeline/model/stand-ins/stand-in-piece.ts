@@ -1,8 +1,11 @@
 const STAND_IN_MARK = "stand-in";
 
-export const LOCAL_VOICE_ID = "en-us";
+export const LOCAL_VOICE_IDS = { en: "en-us", es: "es-419" } as const;
 
-const STAND_IN_VOICES: ReadonlySet<unknown> = new Set([STAND_IN_MARK, LOCAL_VOICE_ID]);
+const STAND_IN_VOICES: ReadonlySet<unknown> = new Set([
+  STAND_IN_MARK,
+  ...Object.values(LOCAL_VOICE_IDS),
+]);
 
 export type StandInPieceKind = "atom" | "script" | "audio" | "image" | "question";
 

@@ -1,4 +1,5 @@
 import { PromptBlock, prompt } from "../atoms/prompt.ts";
+import { inSpanish } from "../language.ts";
 import type { SearchHit, WebSearch } from "../model/stand-ins/search.ts";
 import { MAX_QUERY_LENGTH, searchQuery } from "../research/query.ts";
 
@@ -33,7 +34,9 @@ export async function probeAnchors(
   }
   let hits: SearchHit[];
   try {
-    const suffix = " official syllabus or course outline";
+    const suffix = inSpanish()
+      ? " programa oficial o temario del curso"
+      : " official syllabus or course outline";
     const subject =
       goal.length + suffix.length > MAX_QUERY_LENGTH
         ? subjects.find((s) => s.trim() && searchQuery.safeParse(s + suffix).success)

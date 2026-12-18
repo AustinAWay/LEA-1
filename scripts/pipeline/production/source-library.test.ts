@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, truncateSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
+import { withContentLanguage } from "../../../src/pipeline/language.ts";
 import {
   captureWeb,
   parseWebRecording,
@@ -70,6 +71,28 @@ it("ranks relevant results first and prioritizes distinct publishers across subd
   expect(await lib.readPage("https://missing.example.org/")).toMatchObject({ kind: "unreadable" });
   expect(await lib.readPage("http://localhost")).toMatchObject({ kind: "unreadable", link: "" });
   await expect(lib.search("student@example.org")).rejects.toThrow();
+});
+
+it("matches Spanish search terms without altering the selected source text", async () => {
+  const { root, load } = fixture();
+  const spanish = { url: "https://example.org/maiz", file: "maiz.html" };
+  const other = { url: "https://archive.org/other", file: "other.html" };
+  const text = "El maíz se cultivó en las tierras de la región durante años.";
+  writeFileSync(join(root, spanish.file), `<p>${text}</p><p>Notas ajenas al tema.</p>`);
+  writeFileSync(join(root, other.file), "<p>El clima de la región durante el verano.</p>");
+  await withContentLanguage("es", async () => {
+    const lib = load([entry, other, { ...spanish, passages: ["MAÍZ".normalize("NFD")] }]);
+    expect(await lib.search("el maiz de la")).toEqual([
+      { url: spanish.url, title: spanish.url, text },
+    ]);
+    expect(await lib.search("anos")).toEqual([]);
+    expect(await lib.search("ajenas")).toEqual([]);
+    expect(await lib.search("working memory")).toMatchObject([{ url }]);
+    expect(await lib.readPage(spanish.url)).toMatchObject({ kind: "page", page: { text } });
+    await expect(lib.search("alumno＠escuela.org")).rejects.toThrow();
+    await expect(lib.search("documento 12345678Z")).rejects.toThrow();
+  });
+  expect(await load([spanish]).search("maiz")).toEqual([]);
 });
 
 it("rejects fabricated passages, ambiguous addresses and malformed source data", () => {

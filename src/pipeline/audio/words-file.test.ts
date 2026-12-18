@@ -5,6 +5,8 @@ describe("words file", () => {
   it("accepts a timing file and rejects other JSON", () => {
     const file = { duration: 1, words: [{ w: "Hi", s: 0, e: 0.4 }] };
     expect(asWordsFile(file, "a").words).toHaveLength(1);
+    expect(asWordsFile({ ...file, language: "es" }, "a").language).toBe("es");
+    expect(() => asWordsFile({ ...file, language: 3 }, "invalid")).toThrow(/invalid/);
     expect(() => asWordsFile({ duration: 1, words: [{ w: "Hi" }] }, "b.json")).toThrow(/b\.json/);
     expect(() => asWordsFile(null, "c")).toThrow(/not a word-timing file/);
   });

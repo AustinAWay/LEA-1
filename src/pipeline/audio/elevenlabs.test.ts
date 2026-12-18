@@ -49,6 +49,14 @@ describe("ElevenLabs narration", () => {
     expect(JSON.stringify(result)).not.toMatch(/test-secret|ignored/);
   });
 
+  it("uses the Spanish demo voice for Spanish and keeps the English speaker for English", async () => {
+    const send = vi.fn(async () => Response.json(wire));
+    await recordSpeech(line, "private", send);
+    await recordSpeech({ ...line, language: "en" }, "private", send);
+    expect(send).toHaveBeenNthCalledWith(1, "gOupLcAkjEnguROwi4oS", expect.anything());
+    expect(send).toHaveBeenNthCalledWith(2, "hpp4J3VqNfWAUOO0d1Us", expect.anything());
+  });
+
   it("reports a sanitized failure for invalid responses without retrying", async () => {
     const send = vi.fn(async () => new Response("sensitive response", { status: 429 }));
     await expect(recordSpeech(line, "private", send)).rejects.toMatchObject({

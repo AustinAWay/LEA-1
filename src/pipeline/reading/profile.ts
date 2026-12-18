@@ -18,9 +18,15 @@ interface AudienceBand {
   readonly grade: number;
 }
 
-const NAMED_GRADE = /\b(?:grade\s*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)[\s-]*grade)\b/i;
+const NAMED_GRADE =
+  /\b(?:(?:grade|grado)\s*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th|\.?[º°o])?[\s-]*(?:grade|grado))\b/iu;
 
 const BANDS: readonly AudienceBand[] = [
+  { pattern: /posgrado|doctorado|profesionales|expertos|especialistas/iu, grade: 14 },
+  { pattern: /universitari[oa]s?|universidad|licenciatura/iu, grade: 12 },
+  { pattern: /adult[oa]s?|trabajador[ae]s/iu, grade: 11 },
+  { pattern: /secundaria|adolescentes|bachillerato/iu, grade: 9 },
+  { pattern: /primaria|niñ[oa]s/iu, grade: 5 },
   { pattern: /undergrad|college|university|first[- ]year|freshman/i, grade: 12 },
   { pattern: /graduate|phd|doctoral|professional|expert|practitioner|clinician/i, grade: 14 },
   { pattern: /\badults?\b|\bworkers?\b|\bbeginners? in (?:their )?career/i, grade: 11 },

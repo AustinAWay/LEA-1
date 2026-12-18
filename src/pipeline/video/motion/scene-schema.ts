@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { symbol } from "./diagram-symbol-schema.ts";
 import { diagramType } from "./diagram-type.ts";
+import { printable, text } from "./scene-text.ts";
 
 const icon = z.enum([
   "brain",
@@ -33,20 +34,8 @@ const icon = z.enum([
   "routes",
 ]);
 
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .min(1)
-    .max(max)
-    .refine(
-      (value) =>
-        !/[\p{Cc}\p{Cs}\p{Bidi_Control}\ufffe\uffff]/u.test(value) &&
-        /[^\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Mark}]/u.test(value),
-      "Scene text must be printable",
-    );
-
 const label = text(36);
+export const labelKey = (value: string) => value.normalize().toLowerCase();
 const title = text(56);
 const subject = z.strictObject({ label, icon });
 const side = subject.extend({ detail: text(72) });
@@ -56,7 +45,7 @@ const stop = z.strictObject({
   at: z.int().min(0).max(9999),
   position: z.int().min(-9999).max(9999),
 });
-const step = z.strictObject({ expression: text(48), reason: text(60) });
+const step = z.strictObject({ expression: printable(48), reason: text(60) });
 
 export const sceneSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("concept"), subject, detail: text(96) }),
@@ -93,7 +82,7 @@ export const sceneSchema = z.discriminatedUnion("kind", [
       "A shared count cannot exceed either group",
     )
     .refine(
-      (s) => s.left.label.toLowerCase() !== s.right.label.toLowerCase(),
+      (s) => labelKey(s.left.label) !== labelKey(s.right.label),
       "Give each group a distinct label",
     ),
   z
@@ -117,8 +106,7 @@ export const sceneSchema = z.discriminatedUnion("kind", [
     )
     .refine(
       (s) =>
-        new Set([s.positionLabel, s.distanceLabel, s.displacementLabel].map((t) => t.toLowerCase()))
-          .size === 3,
+        new Set([s.positionLabel, s.distanceLabel, s.displacementLabel].map(labelKey)).size === 3,
       "Label position, distance and displacement distinctly",
     ),
   z
@@ -145,7 +133,7 @@ export const sceneSchema = z.discriminatedUnion("kind", [
       "A route needs increasing spoken word cues",
     )
     .refine(
-      (s) => s.positionLabel.toLowerCase() !== s.distanceLabel.toLowerCase(),
+      (s) => labelKey(s.positionLabel) !== labelKey(s.distanceLabel),
       "Label distance and position distinctly",
     ),
   z.strictObject({ kind: z.literal("worked"), title, steps: z.array(step).min(2).max(4) }),
@@ -159,7 +147,7 @@ export const simpleScene = z.strictObject({
 });
 const example = z
   .strictObject({
-    items: z.array(text(20)).min(1).max(3),
+    items: z.array(text(20, "term")).min(1).max(3),
     shape: z.enum(["thought", "speech", "plain"]),
     action: z.enum(["swap", "mask", "reverse", "highlight"]).optional(),
   })
@@ -176,7 +164,7 @@ const panels = z
       example: example.optional(),
       mark: z
         .strictObject({
-          text: text(5),
+          text: text(5, "term"),
           x: z.number().min(0.15).max(0.85),
           y: z.number().min(0.15).max(0.85),
         })
@@ -203,7 +191,7 @@ export const academicScene = z.strictObject({
 const panel = z.strictObject({
   label: text(24),
   symbol: symbol.optional(),
-  terms: z.array(text(22)).min(1).max(3),
+  terms: z.array(text(22, "term")).min(1).max(3),
   joined: z.boolean().optional(),
   caption: text(52).optional(),
 });

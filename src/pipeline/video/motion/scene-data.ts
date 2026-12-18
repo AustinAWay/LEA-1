@@ -1,4 +1,4 @@
-import { fitLine, fitText, writeText } from "./layout.ts";
+import { decimal, fitLine, fitText, writeText } from "./layout.ts";
 import {
   at,
   blue,
@@ -43,7 +43,7 @@ export function quantities(scene: Extract<Scene, { kind: "quantities" }>, time: 
   const labels = items.map(({ value, label }) => ({
     value,
     label,
-    amount: fitLine(String(value), 384, 42),
+    amount: fitLine(decimal(value), 384, 42),
   }));
   const column = Math.max(212, units.width, ...labels.map(({ amount }) => amount.width)) + 36;
   const middle = 1224 - column / 2;

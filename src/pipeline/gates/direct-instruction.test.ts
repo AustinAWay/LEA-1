@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { withContentLanguage } from "../language.ts";
 import { directInstructionGate } from "./direct-instruction.ts";
 
 it.each([
@@ -41,4 +42,23 @@ it.each([
   expect(
     directInstructionGate(`A rule.\n\n${caseText}\n\nA distinction.`, "declarative").pass,
   ).toBe(true);
+});
+
+it.each(["¡Ahora te toca!", "Cuenta los puntos.", "Haz una pausa.", "Repite después de mí."])(
+  "blocks a Spanish response cue without a question mark: %s",
+  (cue) => {
+    expect(
+      withContentLanguage("es", () => directInstructionGate(`Hay dos puntos. ${cue}`).pass),
+    ).toBe(false);
+  },
+);
+
+it("distinguishes Spanish narration from a direction to invent the case", () => {
+  withContentLanguage("es", () => {
+    const gate = (lead: string) =>
+      directInstructionGate(`El viaje.\n\n${lead}\n\nLa distancia.`, "declarative");
+    expect(gate("Por ejemplo, imagínate un tren.").pass).toBe(false);
+    expect(gate("Supón que un tren se detiene.").pass).toBe(false);
+    expect(gate("Un tren se detiene. Tú ves la señal.").pass).toBe(true);
+  });
 });

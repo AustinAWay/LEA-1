@@ -95,6 +95,27 @@ it("ties each unpriced writing call to its session receipt without claiming a mo
   expect(readJsonFile(join(dir, "writing/finals.json"))).toMatchObject({ totals });
 });
 
+it("keeps the session attribution in both the replayed cells and the ledger", async () => {
+  const { root, dir, requests } = await simulate();
+  const flags = ["--produce", "--replay", dir, "--out", "copy"];
+  expect(await runProduction(flags, root, () => undefined)).toBe(0);
+  const copy = locateProduction(join(root, "copy"));
+  expect(copy.state.mode).toBe("replay");
+  expect(readJsonFile(join(copy.dir, "cells.json"))).toEqual(readJsonFile(join(dir, "cells.json")));
+  const costs = z
+    .array(
+      z.object({
+        model: z.string().startsWith("session/"),
+        vendor: z.null(),
+        answeredModel: z.null(),
+        priced: z.literal(false),
+        usd: z.null(),
+      }),
+    )
+    .parse(readJsonFile(join(copy.dir, "writing/cost-events.json")));
+  expect(costs).toHaveLength(requests.length);
+});
+
 it("rechecks a repaired draft before publishing its final wording", async () => {
   const { requests, dir } = await simulate(true);
   const edit = requests.findIndex((item) => item.label === "surgical edit");

@@ -1,5 +1,5 @@
 import { tram } from "./illustration-travel.ts";
-import { fitLine, fitText, writeText } from "./layout.ts";
+import { decimal, fitLine, fitText, writeText } from "./layout.ts";
 import {
   at,
   coral,
@@ -148,7 +148,7 @@ function counter(
 ) {
   const n = Math.round(value * 10) / 10;
   const exact = !changing && Math.abs(value - n) < 1e-9;
-  const display = `${exact ? "" : "≈ "}${n} ${unit}`;
+  const display = `${exact ? "" : "≈ "}${decimal(n)} ${unit}`;
   return at(
     1039,
     y,

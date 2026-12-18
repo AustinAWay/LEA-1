@@ -1,12 +1,12 @@
-# LEA
+# LEA · Español
 
-Turn a learning goal into short, individually playable videos. LEA teaches prerequisites first, checks claims against sources and makes a **separate video for each topic and recap**. Each clip targets 30 seconds and includes timed captions.
+Teach a topic in Spanish with short, individually playable videos. LEA teaches prerequisites first, checks claims against sources and makes a **separate video for each topic and recap**. Each clip targets 30 seconds and includes timed captions.
 
 [![Course production from prerequisites through script review to separate videos](docs/pipeline/overview.svg)](docs/pipeline/decisions.svg)
 
 [Full decision flow](docs/pipeline/decisions.svg) · [Prompts and checks](docs/pipeline/README.md) · [Agent inputs and outputs](docs/pipeline/agents.md)
 
-For Spanish instruction and narration, switch to the [Spanish branch](https://github.com/AustinAWay/LEA-1/tree/spanish).
+This branch generates Spanish lessons. The [English release](https://github.com/AustinAWay/LEA-1/tree/main) lives on `main`.
 
 ## Try it without credentials
 
@@ -24,10 +24,10 @@ Open `.storage/demo/runs/run-*/writing/prompts/` to read the inputs.
 
 ## Generate a course
 
-Live runs use paid services. Install FFmpeg and set `MODEL_DRIVER=gateway` and `AI_GATEWAY_API_KEY` in a local `.env`. Configure a [private voice profile](docs/pipeline/README.md#narration) for ElevenLabs or set `CARTESIA_API_KEY` for Cartesia.
+New goals default to Spanish. Use `--language en` for an English goal. Replays keep their recorded language. Live runs use paid services. Install FFmpeg and set `MODEL_DRIVER=gateway` and `AI_GATEWAY_API_KEY` in a local `.env`. Configure a [private voice profile](docs/pipeline/README.md#narration) for ElevenLabs or set `CARTESIA_API_KEY` for Cartesia.
 
 ```sh
-pnpm run pipeline --goal "How the proton count identifies an element" \
+pnpm run pipeline --goal "Cómo se identifica un elemento por sus protones" \
   --live --questions --out .storage/atoms
 pnpm run pipeline --inspect .storage/atoms --verify --quiz
 ```

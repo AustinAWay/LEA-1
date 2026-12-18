@@ -4,6 +4,7 @@ import { cosine } from "../../atoms/packet.ts";
 import { cleanPageText, fingerprintOf } from "../clean.ts";
 import { STRONG_TIER } from "../ladder.ts";
 import { cleanLink, domainOf, isVideoPage } from "../page.ts";
+import { evidenceTerms, terms } from "./atom-terms.ts";
 import type { AtomCitation, AtomClaim, AtomResearchInput } from "./atom-types.ts";
 
 export const MAX_PASSAGE_CHARS = 6000;
@@ -20,21 +21,6 @@ export interface Target {
   readonly planned: readonly string[];
   readonly passage: Passage;
   readonly primary: AtomCitation;
-}
-
-const COMMON_WORDS = new Set(
-  "a an the and are as at be by for from has have he her his in is it its of on or that their they this to was were which with".split(
-    " ",
-  ),
-);
-
-export function terms(text: string) {
-  const words =
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+(?:[.'’-][\p{L}\p{N}]+)*(?:\+\+|#)?/gu) ?? [];
-  return [...new Set(words.filter((word) => !COMMON_WORDS.has(word)))];
 }
 
 const TWO_PART_SUFFIX = /^(ac|co|com|edu|gov|net|org)\.[a-z]{2}$/u;
@@ -150,6 +136,7 @@ export function containsQuote(text: string, quote: string) {
 
 export const MAX_CHECKED_PASSAGES = 6;
 const SHORTLIST = 96;
+const SEMANTIC_WEIGHT = 0.4;
 
 interface Entry {
   readonly page: Passage;
@@ -222,7 +209,7 @@ function rank(options: ReturnType<typeof shortlist>, vector: AtomClaim["embeddin
         vector?.length && page.embedding?.length === vector.length
           ? cosine(vector, page.embedding)
           : 0;
-      return { page, site, relevance: score + 0.4 * Math.max(0, similarity) };
+      return { page, site, relevance: score + SEMANTIC_WEIGHT * Math.max(0, similarity) };
     })
     .filter(({ relevance }) => relevance > 0)
     .sort(
@@ -247,12 +234,21 @@ function distinct(ranked: readonly Entry[]) {
   return diverse(chosen, MAX_CHECKED_PASSAGES).map(({ page }) => page);
 }
 
+function includeLinked(matches: Weights, claim: AtomClaim, byId: ReadonlyMap<string, Entry>) {
+  for (const id of new Set(claim.topicPassages)) {
+    const linked = byId.get(id);
+    if (linked) matches.set(linked, (matches.get(linked) ?? 0) + SEMANTIC_WEIGHT);
+  }
+}
+
 export function passageIndex(passages: readonly Passage[]) {
   const postings = new Map<string, Entry[]>();
+  const byId = new Map<string, Entry>();
   const leads = new Map<string, Entry>();
   const embedded: Entry[] = [];
   for (const page of passages) {
     const entry = { page, site: publisher(page.link) };
+    if (page.origin === "library") byId.set(page.passageId, entry);
     if (!leads.has(page.link)) leads.set(page.link, entry);
     if (page.embedding?.length) embedded.push(entry);
     for (const term of terms(page.text)) {
@@ -262,7 +258,8 @@ export function passageIndex(passages: readonly Passage[]) {
     }
   }
   return (target: Target, hits: ReadonlySet<string>) => {
-    const matches = lexicalScores(terms(target.claim.statement), postings, passages.length);
+    const matches = lexicalScores(evidenceTerms(target), postings, passages.length);
+    includeLinked(matches, target.claim, byId);
     for (const link of hits) {
       const first = leads.get(link);
       if (first && !matches.has(first)) matches.set(first, 0);

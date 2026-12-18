@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { withContentLanguage } from "../../language.ts";
 import { webVtt } from "./captions.ts";
 import { board, take } from "./fixtures.test-support.ts";
 import { assembleTimeline } from "./timeline.ts";
@@ -45,6 +46,11 @@ it("keeps sentence boundaries and WebVTT escapes intact", () => {
     "x &lt; y?",
     "y &gt; x.",
   ]);
+});
+
+it("keeps Spanish questions and exclamations in separate cues with their quotation marks", () => {
+  const parts = withContentLanguage("es", () => captions("«¿Dónde está?» «¡Aquí!» Sí."));
+  expect(parts.map((p) => p.text)).toEqual(["«¿Dónde está?»", "«¡Aquí!»", "Sí."]);
 });
 
 it("preserves every timed word under multiple hard limits", () => {

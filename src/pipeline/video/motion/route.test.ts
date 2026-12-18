@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { expect, it } from "vitest";
+import { withContentLanguage } from "../../language.ts";
 import { frame, gold, paper } from "./motion-theme.ts";
 import { route, routePoint } from "./route.ts";
 import type { Scene } from "./scene-schema.ts";
@@ -91,6 +92,16 @@ it("shows only the requested quantities, with exact signed values at word cues",
   expect(held).toContain(">8 m<");
   expect(held).toContain(">11 m<");
   expect(held).not.toMatch(/≈|seconds|elapsed|speed/iu);
+});
+
+it("keeps the Spanish counters consistent during movement and a stop", () => {
+  withContentLanguage("es", () => {
+    const trip = { ...scene, distanceLabel: "Distancia", positionLabel: "Posición" };
+    const moving = route(trip, 0.25, stops);
+    expect(moving).toContain(">≈ 4,0 m<");
+    expect(moving).toContain(">≈ 7,0 m<");
+    expect(route(trip, 0.42, stops)).toContain(">11 m<");
+  });
 });
 
 it("escapes labels and units in every frame", async () => {

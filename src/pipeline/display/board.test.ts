@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { language } from "../../../contracts/course/notation.ts";
+import { withContentLanguage } from "../language.ts";
 import { drawExhibit, exhibitFromNotation, latexSteps } from "./board.ts";
 
 describe("board exhibits", () => {
+  it("isolates simultaneous Spanish and English math, table and code descriptions", async () => {
+    const formula = exhibitFromNotation("f", { format: "latex", text: "2+3=5", language: null });
+    const program = exhibitFromNotation("p", { format: "code", text: "x\ny", language: null });
+    const [es, en] = await Promise.all([
+      withContentLanguage("es", () => drawExhibit(formula)),
+      withContentLanguage("en", () => drawExhibit(formula)),
+    ]);
+    expect(es.alt).toBe("dos más tres igual cinco");
+    expect(en.alt).toBe("2 plus 3 equals 5");
+    expect((await drawExhibit(formula)).alt).toBe(en.alt);
+    await withContentLanguage("es", async () => {
+      expect((await drawExhibit(program)).alt).toBe("Código en texto plano, 2 líneas");
+      const table = await drawExhibit({
+        ...program,
+        kind: "table",
+        notation: "Años | Meses\n2 | 24",
+      });
+      expect(table.alt).toContain("Fila uno. Años vale dos, Meses vale veinticuatro");
+    });
+  });
+
   it("draws a formula with KaTeX and speaks its alt text", async () => {
     const exhibit = exhibitFromNotation("e1", {
       format: "latex",

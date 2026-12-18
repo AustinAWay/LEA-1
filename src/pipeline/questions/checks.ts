@@ -1,8 +1,12 @@
 import { classifyWebAddresses } from "../gates/web-addresses.ts";
+import { inSpanish } from "../language.ts";
 import { stripInvisible } from "../prompts/untrusted.ts";
+import { spanishProse } from "../reading/spanish.ts";
 import type { ChoiceDraft, QuestionDraft, QuestionTopic } from "./types.ts";
 
 const GIVEAWAY_PHRASES = /\b(?:both (?:[ab]|of the)|(?:none of|all(?: of)?) the above)\b/iu;
+const SPANISH_GIVEAWAYS =
+  /\b(?:(?:tod[oa]s|ningun[oa]) (?:de )?(?:l[oa]s )?anteriores|ambas (?:opciones|respuestas)|(?:las )?opciones [a-d] y [a-d])\b/iu;
 const MIN_ECHO_CHARS = 15;
 const LONG_ANSWER_MARGIN = 25;
 const LONG_ANSWER_RATIO = 1.5;
@@ -59,7 +63,12 @@ function choiceProblem(draft: ChoiceDraft): string | null {
   const texts = options.map((option) => squash(option.text));
   if (texts.some((text) => text === "")) return "an option is empty";
   if (new Set(texts).size !== texts.length) return "two options say the same thing";
-  if (options.some((option) => GIVEAWAY_PHRASES.test(option.text))) {
+  if (
+    options.some(
+      (option) =>
+        GIVEAWAY_PHRASES.test(option.text) || (inSpanish() && SPANISH_GIVEAWAYS.test(option.text)),
+    )
+  ) {
     return "it uses an 'all of the above' style option";
   }
   const correct = options.find((option) => option.id === key);
@@ -113,6 +122,10 @@ export interface Checked {
 
 export function checkDraft(draft: QuestionDraft, topic: QuestionTopic): Checked {
   const address = addressProblem(draft);
-  const problem = address.problem ?? shapeProblem(draft, topic);
+  const prose = draft.type === "code" ? [draft.stem, draft.explanation] : textsOf(draft);
+  const problem =
+    address.problem ??
+    shapeProblem(draft, topic) ??
+    (inSpanish() ? (prose.map(spanishProse).find(Boolean) ?? null) : null);
   return { problem, possibleAddresses: address.possible };
 }

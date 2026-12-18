@@ -28,6 +28,7 @@ export function usesDesign(mode?: InstructionMode): mode is DesignMode {
 
 const recipe = z.strictObject({
   format: z.literal("lesson-replay-v1"),
+  language: z.enum(["en", "es"]).default("en"),
   directInstruction: instructionMode.optional(),
   shortClips: z.boolean().optional(),
   goal: z.string().trim().min(1).nullable(),
@@ -85,6 +86,7 @@ export function replayRecipe(args: ProductionArgs) {
   const settings = practiceSettings(args);
   return recipe.parse({
     format: "lesson-replay-v1",
+    language: args.language,
     directInstruction: directInstruction(args),
     ...(args.shortClips && { shortClips: true }),
     goal: args.input.goal ?? null,
@@ -174,12 +176,15 @@ async function restoreRecipe(root: string, flags: ReturnType<typeof rawFlags>) {
       "No replay recipe. Supply the original --goal or --course with --replay <recordings>",
     );
   const saved = recipe.parse(readJsonFile(path));
+  if (state.language !== saved.language)
+    throw new Error("Replay language does not match the sealed recipe");
   const { target, style, concurrency, questions } = saved;
   const through = flags["stop-after"] ?? target;
   const film = through === "storyboard" || through === "video";
   return {
     ...replayInput(dir, saved),
     ...(saved.shortClips && { "short-clips": true }),
+    language: saved.language,
     replay,
     concurrency: String(concurrency),
     questions: questions && (film || through === "voice" || through === "questions"),
@@ -192,7 +197,15 @@ export async function resolveProductionArgs(argv: readonly string[], cwd: string
   const flags = rawFlags(argv);
   if (flags.produce && flags.replay && !flags.goal && !flags.course && !flags.from) {
     const saved = await restoreRecipe(resolve(cwd, flags.replay), flags);
+    if (flags.language !== undefined && flags.language !== saved.language)
+      throw new Error("Replay requires the recorded language");
     return options({ ...saved, ...flags, replay: saved.replay }, cwd);
+  }
+  if (flags.from) {
+    const { state } = locateProduction(resolve(cwd, flags.from));
+    if (flags.language !== undefined && flags.language !== state.language)
+      throw new Error("Resume requires the screened language");
+    return options({ ...flags, language: state.language }, cwd);
   }
   if (flags.replay && !flags["short-clips"]) {
     const path = join(resolve(cwd, flags.replay), "recipe.json");

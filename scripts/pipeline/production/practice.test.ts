@@ -98,6 +98,24 @@ it.each(["\n\n", " "])(
     expect(deck.tsv.split("\t")[0]).not.toContain(name);
   },
 );
+it.each([
+  ["Escucha una palabra. Tren.", "¿Qué palabra acabo de decir?", "Tren, porque aún la recuerdas."],
+  ["Oye estas dos palabras. Sol, luna.", "¿Cómo quedan al revés?", "Luna, sol."],
+  ["Listen to the word. Train.", "Which word did you hear?", "Train, the word you heard."],
+])(
+  "keeps spoken practice off the front of the card even with an explanation for %s",
+  (setup, cue, answer) => {
+    const track = { ...take, script: `${quote}\n\n${setup} ${cue} ${answer}` };
+    const recall = { ...part, practice: { ...part.practice, cue, answer } };
+    const deck = makeDeck({ ...lesson, parts: [recall] }, [], new Map([["part", track]]));
+    expect(deck.questions).toMatchObject([
+      { question: cue, stimulus: { part: 1, from: 6, to: 12 } },
+    ]);
+    expect(deck.tsv.split("\t")[0]).toBe(`${cue} lesson.mp4#t=6.000,12.000`);
+    expect(deck.answers).toMatchObject([{ answer }]);
+  },
+);
+
 it("rejects a stimulus whose timing would play the answer", () => {
   const track = { ...take, script: `${setup}\n\n${cue} ${answer}` };
   const late = { ...part, practice: { ...part.practice, questionAt: part.practice.answerAt + 1 } };

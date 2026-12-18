@@ -1,7 +1,9 @@
 import { scriptTokens } from "../../audio/take-check.ts";
 import type { CourseTopic } from "../../course/types.ts";
 import { scriptSentences } from "../../display/lesson-media.ts";
+import { inSpanish } from "../../language.ts";
 import type { TeachingPlan } from "../../prompts/assessment/teaching-plan.ts";
+import { sameWord } from "./narration.ts";
 import type { Narration, SimpleBoard } from "./timeline.ts";
 
 const holdSeconds = 4;
@@ -10,7 +12,8 @@ type CaptionPlan = Pick<TeachingPlan, "cell" | "steps" | "checks">;
 
 function paragraphSources(n: Narration, plan?: CaptionPlan) {
   if (!plan || plan.cell.id !== n.cell.id) return [];
-  const paragraphs = n.script.split(/\n\s*\n/u);
+  const { spokenScript = n.script } = n;
+  const paragraphs = spokenScript.split(/\n\s*\n/u);
   if (paragraphs.length !== plan.steps.length) return [];
   const facts = new Map(n.facts.map((f) => [f.id, f.statement]));
   const indices: string[][] = [];
@@ -27,7 +30,7 @@ function paragraphSources(n: Narration, plan?: CaptionPlan) {
           .flatMap((t) => t.sourceIds)
           .filter((id) => facts.has(id));
     for (const word of scriptTokens(paragraph)) {
-      if (n.words[indices.length]?.w !== word) return [];
+      if (!sameWord(word, n.words[indices.length]?.w)) return [];
       indices.push(ids);
     }
   }
@@ -63,6 +66,7 @@ type SimpleShot = SimpleBoard["parts"][number]["shots"][number];
 
 function instruction({ cell, facts }: Narration, atoms: number[], text: string) {
   if (atoms.length) return { atoms, text };
+  if (inSpanish()) return { atoms, text: cell.term };
   const statement = cell.definition ?? cell.lessonStatement;
   const index = facts.findIndex((f) => f.statement === statement);
   return index >= 0 && statement.length <= 112
@@ -78,7 +82,7 @@ function hold(last: SimpleShot, text: string, atoms: number[], term: string) {
     atoms.length &&
     last.scene.text !== term &&
     last.scene.text !== text &&
-    /[.!?…]["'”’)\]]*$/u.test(last.scene.text) &&
+    /[.!?…]["'”’»)\]]*$/u.test(last.scene.text) &&
     pair.length <= maxText
   )
     last.scene.text = pair;

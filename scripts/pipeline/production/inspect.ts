@@ -2,6 +2,7 @@ import { existsSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { withContentLanguage } from "../../../src/pipeline/language.ts";
 import { readJsonFile } from "../../../src/pipeline/run/json-file.ts";
 import { isTopicLabel } from "../../../src/pipeline/video/motion/scene-schema.ts";
 import { quizQuestion } from "./bank-cards.ts";
@@ -12,6 +13,7 @@ import { snapshot } from "./still.ts";
 const identity = z.string().min(1);
 const runSchema = z.looseObject({
   format: z.literal("production-run-v1"),
+  language: z.enum(["en", "es"]).default("en"),
   directory: z.string().regex(/^runs[\\/]run-[a-zA-Z0-9]+$/u),
   mode: z.enum(["prepare", "session", "replay", "live"]),
   status: identity,
@@ -67,6 +69,7 @@ function settings(argv: readonly string[], cwd: string) {
     args: [...argv],
     options: {
       inspect: { type: "string" },
+      language: { type: "string" },
       verify: { type: "boolean" },
       at: { type: "string" },
       frame: { type: "string" },
@@ -240,6 +243,8 @@ async function forFrame({ dir, frame, at, still }: Selection) {
 export async function inspectProduction(argv: readonly string[], cwd: string) {
   const selection = settings(argv, cwd);
   const { dir, state } = selection;
+  if (selection.language !== undefined && selection.language !== state.language)
+    throw new Error("Inspect requires the recorded language");
   let verified: Awaited<ReturnType<typeof verify>> | undefined;
   if (selection.verify) {
     if (!state.integrity)
@@ -250,6 +255,7 @@ export async function inspectProduction(argv: readonly string[], cwd: string) {
   }
   const header = {
     directory: state.directory,
+    language: state.language,
     mode: state.mode,
     status: state.status,
     stage: state.stage,
@@ -261,6 +267,6 @@ export async function inspectProduction(argv: readonly string[], cwd: string) {
   if (selection.question !== undefined) return { ...header, ...forQuestion(selection) };
   if (selection.atom !== undefined) return { ...header, ...forAtom(selection) };
   if (selection.at !== undefined || selection.frame !== undefined)
-    return { ...header, ...(await forFrame(selection)) };
+    return { ...header, ...(await withContentLanguage(state.language, () => forFrame(selection))) };
   return { ...state, verified };
 }

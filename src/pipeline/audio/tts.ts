@@ -8,7 +8,7 @@ import { NUMBERED_SCRIPT } from "../run/scripts/write-scripts.ts";
 import { type CartesiaTake, SAMPLE_RATE } from "./cartesia.ts";
 import { runFfmpeg } from "./process.ts";
 import { rejectTake, scriptTokens, spreadOnsets } from "./take-check.ts";
-import type { VoiceProfile } from "./voice-profile.ts";
+import { type VoiceProfile, voiceLanguageKey } from "./voice-profile.ts";
 import {
   readWordsFile,
   round3,
@@ -43,6 +43,7 @@ interface VoiceResult {
 
 const takeSha = (voice: VoiceProfile, text: string, entries: string): string =>
   createHash("sha1")
+    .update(voiceLanguageKey(voice))
     .update(
       voice.modelId +
         voice.voiceId +
@@ -89,6 +90,7 @@ function buildWordsFile(
     sha,
     model: voice.modelId,
     voice: voice.voiceId,
+    ...(voice.language === "en" ? {} : { language: voice.language }),
     provider: voice.provider,
     driver,
     emotion: voice.emotion,

@@ -5,8 +5,10 @@ import { hiddenQuestions } from "../../../src/pipeline/goal/depth/holdout.ts";
 import { type TransferItem, testNarration } from "../../../src/pipeline/goal/depth/transfer.ts";
 import { sha256 } from "../../../src/pipeline/run/inputs-hash.ts";
 import { readJsonFile } from "../../../src/pipeline/run/json-file.ts";
+import type { ProductionArgs } from "./args.ts";
 import type { Verified } from "./lesson-index.ts";
 import type { ApprovedScripts } from "./scripts.ts";
+import { sessionTransfer } from "./session.ts";
 import type { Attempt } from "./workspace.ts";
 
 const id = z.string().min(1);
@@ -81,14 +83,15 @@ export async function measureTransfer(
   deps: AtomDeps,
   references: Verified,
   scripts: ApprovedScripts,
-  concurrency: number,
+  { concurrency, sessionAuthored }: Pick<ProductionArgs, "concurrency" | "sessionAuthored">,
 ) {
   run.step("transfer");
   const items = transferItems(run.dir, references, scripts);
   const result = await testNarration(items, meter(deps), concurrency);
-  run.output.write("06-transfer.json", result);
+  const results = sessionAuthored ? result.results.map(sessionTransfer) : result.results;
+  run.output.write("06-transfer.json", { ...result, results });
   run.output.log(
     `transfer: ${result.passed}/${result.total} answers correct and supported by the narration`,
   );
-  return result.results;
+  return results;
 }

@@ -35,6 +35,7 @@ interface TextPractice {
 }
 
 const seconds = (value: number) => Number(value.toFixed(3));
+const LISTENING_CUE = /(?:^|[.!?]\s+)(?:escucha|oye|listen(?: to)?)\b/iu;
 
 function clip(
   cell: string,
@@ -89,7 +90,12 @@ function promptFor(
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim()} `;
-  if (setup && at === take.script.lastIndexOf(cue) && !words(setup).includes(words(answer)))
+  if (
+    setup &&
+    at === take.script.lastIndexOf(cue) &&
+    !LISTENING_CUE.test(setup) &&
+    !words(setup).includes(words(answer))
+  )
     return { question: `${setup} ${cue}` };
   if (to >= answerAt) throw new Error(`practice: stimulus overlaps answer in part ${part}`);
   return {

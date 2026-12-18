@@ -2,6 +2,7 @@ import { plainMaths } from "../../atoms/notation/latex.ts";
 import { recompute } from "../../atoms/notation/recompute.ts";
 import { mathsTokens, RELATION } from "../../atoms/notation/tokens.ts";
 import { unitName } from "../../atoms/notation/units.ts";
+import { inSpanish } from "../../language.ts";
 import { positionAt } from "./journey.ts";
 import { percentOf } from "./proportion.ts";
 import type { Scene } from "./scene-schema.ts";
@@ -14,7 +15,10 @@ function decimalPercent(_match: string, number: string) {
 }
 
 function numeric(expression: string) {
-  const line = plainMaths(expression)
+  const input = inSpanish()
+    ? expression.normalize().replace(/(?<![\d.,])(\d+),(\d+)(?![\d.,])/gu, "$1.$2")
+    : expression;
+  const line = plainMaths(input)
     .replace(/^[\p{L} ]+\s*=\s*(?=.+[=≈])/u, "")
     .replace(/(\d*\.?\d+)\s*%/gu, decimalPercent);
   if (

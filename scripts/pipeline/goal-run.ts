@@ -8,6 +8,7 @@ import { runAtomMap } from "../../src/pipeline/atoms/map.ts";
 import type { CostEvent } from "../../src/pipeline/cost/cost-event.ts";
 import type { PrerequisiteMode } from "../../src/pipeline/goal/depth/prerequisites.ts";
 import { courseFromGoal, type GoalStages } from "../../src/pipeline/goal/goal.ts";
+import { inSpanish } from "../../src/pipeline/language.ts";
 import { captureAnswers } from "../../src/pipeline/model/capture.ts";
 import {
   captureEmbeddings,
@@ -43,7 +44,7 @@ import {
   type ModelSettings,
   modelSettingsFrom,
 } from "../../src/server/providers/model-source.ts";
-import { prerequisitePolicy } from "./prerequisites.ts";
+import { prerequisitePolicy, recordingSettings } from "./prerequisites.ts";
 
 const GOAL_USAGE = 'pnpm run pipeline --goal "<what to learn>" --out <folder>';
 
@@ -81,7 +82,7 @@ function parseGoalArgs(argv: readonly string[], cwd: string) {
   const replay = env.MODEL_RECORDING ? dirname(resolve(cwd, env.MODEL_RECORDING)) : folder;
   const policy = prerequisitePolicy(
     prerequisites,
-    env.MODEL_DRIVER === "recorded" ? replay : undefined,
+    recordingSettings(env.MODEL_DRIVER === "recorded" ? replay : null),
   );
   return { goal, out: folder, policy };
 }
@@ -186,7 +187,11 @@ export function goalDeps(out: string, goal: string, log: Log, prerequisites?: Pr
     writeFileAtomic(embeddingsPath, serializeEmbeddingRecording(embeddings.recording()));
     if (chosen.driver !== "recorded") {
       const label = recordingLabel(goal, settings, { replayed, savedAnswersReal }, new Date());
-      writeFileAtomic(labelPath, `${JSON.stringify({ ...label, prerequisites }, null, 2)}\n`);
+      const language = inSpanish() ? "es" : "en";
+      writeFileAtomic(
+        labelPath,
+        `${JSON.stringify({ ...label, prerequisites, language }, null, 2)}\n`,
+      );
     }
   };
   return { deps, save, driver: { ...chosen, runner: capture.runner }, webRecording: web.recording };

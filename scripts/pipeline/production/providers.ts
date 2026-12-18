@@ -6,6 +6,7 @@ import {
   parseEmbeddingRecording,
   savedEmbeddingsFirst,
 } from "../../../src/pipeline/model/embeddings-recording.ts";
+import { instructionRunner } from "../../../src/pipeline/prompts/instruction-language.ts";
 import { savedWeb } from "../../../src/pipeline/research/fixtures/capture-cache.ts";
 import { recordedWeb } from "../../../src/pipeline/research/fixtures/web.ts";
 import type { ResearchDeps } from "../../../src/pipeline/research/session.ts";
@@ -17,7 +18,7 @@ import {
 import { goalDeps } from "../goal-run.ts";
 import type { ProductionArgs } from "./args.ts";
 import { sessionSource } from "./recipe.ts";
-import { sessionWriter } from "./session.ts";
+import { sessionCost, sessionWriter } from "./session.ts";
 import type { Attempt } from "./workspace.ts";
 
 function playback(dir: string) {
@@ -64,8 +65,12 @@ export function productionProviders(args: ProductionArgs, run: Attempt) {
     gate: base.gate,
     call: (call, send, record) =>
       base.call(call, send, (event) => {
-        run.record(event);
-        return record(event);
+        const reported =
+          args.sessionAuthored && call.service === "chat" && call.agent
+            ? sessionCost(event, `session/${call.agent}`)
+            : event;
+        run.record(reported);
+        return record(reported);
       }),
   };
   run.output.log(`providers: ${args.replay ? "offline replay" : source.driver.driver}`);
@@ -76,9 +81,10 @@ export function productionProviders(args: ProductionArgs, run: Attempt) {
     mode: args.replay ? "replay" : "live",
     standIn: source.driver.driver !== "gateway" || env.AI_GATEWAY_BASE_URL !== undefined,
   });
+  const deps = { ...source.deps, runner: instructionRunner(source.deps.runner), layer };
   return {
     ...source,
-    deps: { ...source.deps, layer },
-    ...(recordedSession && { writer: sessionWriter(source.deps) }),
+    deps,
+    ...(recordedSession && { writer: sessionWriter(deps) }),
   };
 }

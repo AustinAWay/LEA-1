@@ -1,5 +1,5 @@
 import { cleanToken } from "../course/example-tokens.ts";
-
+import { inSpanish } from "../language.ts";
 import { gateResult } from "./gate-result.ts";
 import { pictureInstruction } from "./picture-verb.ts";
 import { spokenTextOnly } from "./text.ts";
@@ -49,7 +49,11 @@ function caseOpeners(body: string): string[] {
     /\bimagine\b/i,
     /\btake (?:an?|the)\b/i,
   ];
-
+  if (inSpanish()) {
+    cues.push(
+      /\b(?:a modo de ejemplo|imagínate|imagina|piensa en|pongamos por caso|por ejemplo|supongamos que|tal(?:es)? como)\b/iu,
+    );
+  }
   const hits = cues.flatMap((pattern) => body.match(pattern)?.slice(0, 1) ?? []);
   const illustration = pictureInstruction(body);
   if (illustration) hits.push(illustration);

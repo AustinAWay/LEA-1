@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withContentLanguage } from "../language.ts";
 import { overviewPacing } from "./intro-budget.ts";
 
 describe("overviewPacing", () => {
@@ -16,4 +17,11 @@ describe("overviewPacing", () => {
     expect(overviewPacing(6)).toEqual({ aim: 150, cap: 170 });
     expect(overviewPacing(7)).toEqual({ aim: 170, cap: 190 });
   });
+});
+
+it("gives Spanish recaps space for three distinct topics without affecting English or longer lessons", () => {
+  expect(withContentLanguage("es", () => overviewPacing(3, true))).toEqual({ aim: 68, cap: 80 });
+  expect(withContentLanguage("es", () => overviewPacing(2, true))).toEqual({ aim: 64, cap: 72 });
+  expect(withContentLanguage("es", () => overviewPacing(3))).toEqual({ aim: 110, cap: 130 });
+  expect(overviewPacing(3, true)).toEqual({ aim: 64, cap: 72 });
 });

@@ -5,8 +5,8 @@ import { admittedLibrary, citation, passageIndex, type Target } from "./atom-lib
 import type { AtomClaim, AtomResearch, AtomResearchInput, AtomResearchRun } from "./atom-types.ts";
 import { followUp, limitsFor, mapResearch, queriesFor } from "./atom-web.ts";
 
-function claimKey({ topic, statement, kind, passageId, quote, madeBy }: AtomClaim) {
-  return JSON.stringify([topic, statement, kind, passageId, quote, madeBy]);
+function claimKey({ topic, statement, kind, passageId, quote, madeBy, topicPassages }: AtomClaim) {
+  return JSON.stringify([topic, statement, kind, passageId, quote, madeBy, topicPassages]);
 }
 
 function unreviewed({ id, kind }: AtomClaim): AtomResearch {

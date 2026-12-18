@@ -1,5 +1,5 @@
 import type { ScriptFormat } from "../config.ts";
-
+import { inSpanish } from "../language.ts";
 import {
   type MessagePattern,
   parsePrompt,
@@ -55,7 +55,7 @@ export const topicRulesText = () => readPrompt(PROMPT_FILES.topicRules).trim();
 
 export function guardrailsText(format: ScriptFormat = "course") {
   const checklist = readPrompt(WRITER_FORMATS[format].guardrails).trim();
-  return checklist;
+  return inSpanish() ? checklist.replaceAll("ordinary English", "ordinary Spanish") : checklist;
 }
 
 export const fillTemplate = (source: string, fields: Record<string, string>, label: string) =>

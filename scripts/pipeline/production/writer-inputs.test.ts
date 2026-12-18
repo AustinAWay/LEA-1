@@ -4,9 +4,10 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { loadCourse } from "../../../src/pipeline/course/load-course.ts";
 import type { CourseLesson, CourseTopic } from "../../../src/pipeline/course/types.ts";
+import { withContentLanguage } from "../../../src/pipeline/language.ts";
 import { sha256 } from "../../../src/pipeline/run/inputs-hash.ts";
 import { writeJsonAtomic } from "../../../src/pipeline/run/json-file.ts";
-import { prepareWriter } from "./writer-inputs.ts";
+import { prepareWriter, writerFor } from "./writer-inputs.ts";
 
 const folders: string[] = [];
 const course = loadCourse(join(import.meta.dirname, "../fixtures/rail-course.json"));
@@ -91,6 +92,38 @@ it("removes an introductory misrule from topic and recap facts across punctuatio
   expect(lesson?.introMisconception).toBe("Distance can be negative.");
 });
 
+it("checks the visible Spanish titles before writing while retaining quoted English definitions", () => {
+  const source = withFirstTopic((topic) => ({ ...topic, term: "How to read the map" }));
+  const unit = source.file.units[0];
+  const lesson = unit?.lessons[0];
+  const first = lesson?.topics[0];
+  if (!unit || !lesson || !first) throw new Error("Missing test topic");
+  source.file.courseName = "Mapas";
+  unit.title = "Rutas";
+  lesson.title = "Cómo leer una ruta";
+  withContentLanguage("es", () => {
+    expect(() => prepareWriter(source, output())).toThrow(/título en español/);
+    const localized = structuredClone(source.file);
+    for (const item of localized.units) {
+      for (const part of item.lessons) {
+        part.topics.forEach((topic, index) => {
+          topic.term = `Mapa ${index + 1}`;
+        });
+      }
+    }
+    const path = join(output(), "course.json");
+    writeJsonAtomic(path, localized);
+    const prepared = prepareWriter(loadCourse(path), output());
+    expect(prepared.course.topicById.get(first.id)?.definition).toBe(first.definition);
+    const dir = output();
+    const { manifest } = prepareWriter(loadCourse(path), dir, "focused");
+    for (const { file } of manifest.prompts) {
+      const preview = readFileSync(join(dir, "prompts", file), "utf8");
+      expect(preview.match(/español latinoamericano/g)).toHaveLength(1);
+    }
+  });
+});
+
 it("refuses a supplied course that teaches its own misconception", () => {
   const source = withFirstTopic((topic, lesson) => {
     lesson.introMisconception = topic.definition;
@@ -173,4 +206,25 @@ it("uses the short spoken budget for worked topics and recaps", () => {
     expect(text).not.toContain("80 to 95 words");
     if (item.kind === "topic") expect(item.file).toContain("-w72.md");
   }
+});
+
+it("keeps oral retrieval separate from declarative Spanish instruction", () => {
+  const source = withFirstTopic((topic) => ({ ...topic, term: "Distancia" }));
+  const first = source.order[0];
+  if (!first) throw new Error("Missing example");
+  const topic = { id: first.conceptId, kind: "topic" } as const;
+  withContentLanguage("es", () => {
+    const legacy = writerFor(false)(source, topic);
+    expect(legacy.user).toContain("pregunta");
+    expect(legacy.system).toContain("single practice cue");
+    expect(legacy.system).not.toContain("Reserve all questions");
+    for (const mode of [true, "planned"] as const) {
+      const prompt = writerFor(mode)(source, topic);
+      expect(prompt.system).toContain("es-419");
+      expect(prompt.system).toContain("Reserve all questions");
+      expect(prompt.system).not.toContain("single practice cue");
+      expect(prompt.user).not.toMatch(/pregunta|Usa ¿/);
+      expect(prompt.directInstruction).toBe(true);
+    }
+  });
 });

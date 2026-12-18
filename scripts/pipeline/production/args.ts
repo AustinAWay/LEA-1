@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { z } from "zod";
 import { type DepthOptions, GOAL_STEPS } from "../../../src/pipeline/goal/depth/run.ts";
 import { MAX_CHECKED_PASSAGES } from "../../../src/pipeline/research/claims/atom-library.ts";
-import { prerequisitePolicy } from "../prerequisites.ts";
+import { prerequisitePolicy, recordingSettings } from "../prerequisites.ts";
 
 const RELEASE_STEPS = [
   "prompts",
@@ -20,12 +20,14 @@ export type Stage = z.infer<typeof stage>;
 export const usage = `Course production
 
   pnpm run pipeline --goal "..." --live --questions --out lesson
+  pnpm run pipeline --language es --goal "..." --live --questions --out leccion
   pnpm run pipeline --goal "..." --session --sources sources.json --questions --out lesson
   pnpm run pipeline --replay lesson --out rebuilt
   pnpm run pipeline --replay lesson --academic artwork --stop-after storyboard --out preview
   pnpm run pipeline --inspect lesson --verify --quiz
 
   --live                                 Configured providers, may incur charges
+  --language es|en                       New goals default to Spanish
   --session --sources <manifest.json>     Local HTML, AI exchange files and local narration
   --reuse-through <receipt.json>          Reuse matching replies from a sealed session
   --replay <sealed run>                   Offline rebuild using recorded inputs
@@ -72,6 +74,7 @@ export function rawFlags(argv: readonly string[]) {
     args: [...argv],
     options: {
       goal: { type: "string" },
+      language: { type: "string" },
       course: { type: "string" },
       from: { type: "string" },
       out: { type: "string" },
@@ -210,6 +213,17 @@ export function productionArgs(argv: readonly string[], cwd: string) {
   return options(rawFlags(argv), cwd);
 }
 
+function languageFlags(flags: Flags, saved: ReturnType<typeof recordingSettings>) {
+  if (saved?.language && flags.language && flags.language !== saved.language)
+    throw new Error("Replay requires the recorded language");
+  const fallback = flags.goal && !flags.replay ? "es" : "en";
+  const language = z.enum(["en", "es"]).parse(saved?.language ?? flags.language ?? fallback);
+  const v = { ...flags, language };
+  if (language === "es" && v.motion)
+    throw new Error("Use --style academic, simple or detailed for Spanish lessons");
+  return v;
+}
+
 function productionConcurrency(v: Flags) {
   const concurrency = count("concurrency", v.concurrency, 3);
   if (concurrency < 1 || concurrency > 8) throw new Error("--concurrency must be between 1 and 8");
@@ -233,7 +247,10 @@ function shortVideos(v: Flags, goalStep: boolean) {
   );
 }
 
-export function options(v: Flags, cwd: string) {
+export function options(flags: Flags, cwd: string) {
+  const replay = flags.replay ? resolve(cwd, flags.replay) : null;
+  const saved = recordingSettings(replay);
+  const v = languageFlags(flags, saved);
   const through = stage.parse(writingStage(v) ?? (v.produce ? "video" : "course"));
   const questions = usesQuestionBank(v, through);
   const goalStep = GOAL_STEPS.find((s) => s === through);
@@ -243,13 +260,14 @@ export function options(v: Flags, cwd: string) {
   const input = inputFrom(v, cwd);
   validateDepth(v, goalStep, through);
   const concurrency = productionConcurrency(v);
-  const replay = v.replay ? resolve(cwd, v.replay) : null;
-  const depth = researchOptions(v, goalStep ?? "course", replay);
+  const depth = researchOptions(v, goalStep ?? "course", saved);
   return {
     input,
     through,
+    language: v.language,
     session: v.session ?? false,
     ...(shortClips && { shortClips: true }),
+    sessionAuthored: !!v.session || saved?.driver === "session",
     sources: v.sources ? resolve(cwd, v.sources) : null,
     reuse: v["reuse-through"] ? resolve(cwd, v["reuse-through"]) : null,
     ...visual,
@@ -282,14 +300,12 @@ function validateDepth(v: Flags, goalStep: DepthOptions["through"] | undefined, 
 function researchOptions(
   v: Flags,
   through: DepthOptions["through"],
-  replay: string | null,
+  saved: ReturnType<typeof recordingSettings>,
 ): DepthOptions {
   const minPublishers = count("min-publishers", v["min-publishers"], 3);
   if (minPublishers < 2 || minPublishers > MAX_CHECKED_PASSAGES)
     throw new Error(`--min-publishers must be between 2 and ${MAX_CHECKED_PASSAGES}`);
-  const prerequisites = v.goal
-    ? prerequisitePolicy(v.prerequisites, replay ?? undefined)
-    : undefined;
+  const prerequisites = v.goal ? prerequisitePolicy(v.prerequisites, saved) : undefined;
   if (through === "prerequisites" && prerequisites === "assume")
     throw new Error("--stop-after prerequisites requires --prerequisites teach");
   return {

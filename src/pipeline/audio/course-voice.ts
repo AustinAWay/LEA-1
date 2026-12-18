@@ -7,7 +7,7 @@ import {
   inlinePronunciations,
   type LexiconEntry,
 } from "../display/pronunciation.ts";
-import type { VoiceProfile } from "./voice-profile.ts";
+import { type VoiceProfile, voiceLanguage } from "./voice-profile.ts";
 
 export type CreateDictionary = (
   name: string,
@@ -72,8 +72,12 @@ export interface VoiceText {
   readonly sent: string;
 }
 
+export function normalizeForVoice(display: string, voice: CourseVoice): SpokenText {
+  return toSpoken(display, voice.lexicon, voiceLanguage(voice.profile));
+}
+
 export function voiceText(display: string | SpokenText, voice: CourseVoice): VoiceText {
-  const result = typeof display === "string" ? toSpoken(display, voice.lexicon) : display;
+  const result = typeof display === "string" ? normalizeForVoice(display, voice) : display;
   if (result.problems.length > 0) {
     throw new Error(`spokenForVoice: no spoken form: ${result.problems.join("; ")}`);
   }

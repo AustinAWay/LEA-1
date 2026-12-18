@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { type AtomDeps, checkerCompany } from "../../../src/pipeline/atoms/deps.ts";
 import type { Course } from "../../../src/pipeline/course/types.ts";
 import { houseLint } from "../../../src/pipeline/gates/index.ts";
+import { inSpanish } from "../../../src/pipeline/language.ts";
 import type { ModelRunner } from "../../../src/pipeline/model/types.ts";
 import { modelChoiceFrom } from "../../../src/pipeline/models.ts";
 import type { ScriptDesign } from "../../../src/pipeline/prompts/design-schema.ts";
@@ -15,6 +16,7 @@ import { checkCell } from "../../../src/pipeline/video/motion/narration.ts";
 import type { ProductionArgs } from "./args.ts";
 import { reasoningFor } from "./reasoning.ts";
 import { directInstruction, sessionSource, usesDesign } from "./recipe.ts";
+import { sessionReviewers } from "./session.ts";
 import type { Attempt } from "./workspace.ts";
 import {
   contextualPrompt,
@@ -47,6 +49,7 @@ function missingReview(cell: FinalsCell) {
     "relevance",
     "depth",
   ];
+  if (inSpanish()) required.push("spanishLanguage", "spanishReadability");
   if (cell.kind === "topic") required.push("demonstration");
   return required.some((name) => !cell.gates[name]?.pass);
 }
@@ -80,9 +83,7 @@ async function release(course: Course, run: Attempt, finals: FinalsCell[], sessi
     if (!final || stems.has(cell.stem)) throw new Error(`Invalid playback slot ${cell.id}`);
     stems.add(cell.stem);
     checks.push(screenRecord(final));
-    const provenance = session
-      ? { madeBy: null, checkedBy: null, checkerModel: "session/scriptAccuracyJudge" }
-      : {};
+    const provenance = session ? sessionReviewers : {};
     transcripts.push({
       text,
       cell: { ...cell, ...provenance, screenedScriptSha256: sha256(text) },

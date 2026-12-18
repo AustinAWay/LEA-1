@@ -8,6 +8,14 @@ const base = ["--deep", "--goal", "Read a graph", "--out", "output"];
 const replay = ["--replay", "recordings"];
 const parse = (...flags: string[]) => productionArgs(flags, "/project");
 
+it("defaults new goals to Spanish and keeps legacy replays in English", () => {
+  expect(parse(...base, "--live").language).toBe("es");
+  expect(parse(...base, "--live", "--language=en").language).toBe("en");
+  expect(parse(...base, ...replay).language).toBe("en");
+  expect(parse(...base, "--live", "--language=es").language).toBe("es");
+  expect(() => parse(...base, "--live", "--language", "fr")).toThrow();
+});
+
 it("defaults to bounded corroboration and an inspectable course", () => {
   expect(parse(...base, ...replay)).toMatchObject({
     input: { goal: "Read a graph" },
@@ -206,7 +214,9 @@ it("makes a session explicit and requires supplied speech for the rail film", ()
   ])
     expect(() => parse(...flags, ...invalid)).toThrow();
   expect(() => parse(...base, "--produce", "--session")).toThrow(/--sources/);
-  expect(() => parse(...base, "--produce", "--live", "--motion", "rail")).toThrow(/course/);
+  const rail = [...base, "--produce", "--live", "--motion", "rail"];
+  expect(() => parse(...rail)).toThrow(/Spanish lessons/);
+  expect(() => parse(...rail, "--language=en")).toThrow(/course/);
 });
 
 it("takes a session goal from local sources through video with no live credentials", () => {

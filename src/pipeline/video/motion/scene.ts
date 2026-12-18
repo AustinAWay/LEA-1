@@ -24,13 +24,11 @@ import { proportion } from "./proportion.ts";
 import { route } from "./route.ts";
 import { quantities, worked } from "./scene-data.ts";
 import { cycle, flow } from "./scene-path.ts";
-import { renderableScene, type Scene, type SceneContext } from "./scene-schema.ts";
+import { labelKey, renderableScene, type Scene, type SceneContext } from "./scene-schema.ts";
 
 function eyebrow(title: string, topic: string | undefined) {
   const caption = topic?.trim();
-  return caption && caption.length <= 64 && caption.toLowerCase() !== title.toLowerCase()
-    ? caption
-    : "";
+  return caption && caption.length <= 64 && labelKey(caption) !== labelKey(title) ? caption : "";
 }
 
 function heading(title: string, topic: string | undefined) {
@@ -137,7 +135,7 @@ function simple(scene: Extract<Scene, { kind: "simple" }>, time: number, context
   const question = scene.answer !== undefined && (time < reveal || reveal === 1);
   const focus = question ? scene.text : (scene.answer ?? scene.text);
   const caption = scene.answer ? "" : eyebrow(focus, context.topic);
-  const label = caption && !focus.toLowerCase().includes(caption.toLowerCase());
+  const label = caption && !labelKey(focus).includes(labelKey(caption));
   const text = fitText(focus, 1000, 272, 68);
   const start = scene.answer && !question ? reveal : 0;
   const extent = 30 + 108 * ease(time, start, start + 0.1);

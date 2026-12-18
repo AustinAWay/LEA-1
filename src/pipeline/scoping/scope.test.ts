@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scriptedDeps } from "../atoms/fixtures/scripted.ts";
+import { withContentLanguage } from "../language.ts";
 import { probeAnchors } from "./anchors.ts";
 import {
   atomBriefOf,
@@ -63,6 +64,38 @@ const search = async () => [
 ];
 
 describe("scopeCourse", () => {
+  it("keeps the original request language independent of instruction and anchor searches", async () => {
+    const queries: string[] = [];
+    const original = deps(classified, null);
+    const draft = await withContentLanguage("es", () =>
+      scopeCourse("Reading maps", [], {
+        meter: original.metered,
+        search: async (query) => {
+          queries.push(query);
+          return [];
+        },
+      }),
+    );
+    expect(queries).toEqual(["Reading maps programa oficial o temario del curso"]);
+    expect(draft.brief).toMatchObject({ requestLanguage: "en", language: "es" });
+    expect(draft.message).toContain("esquema del curso");
+    const other = deps({ ...classified, requestLanguage: "es" }, null);
+    const english = await scopeCourse("Leer mapas", [], { meter: other.metered });
+    expect(english.brief).toMatchObject({ requestLanguage: "es", language: "en" });
+    expect(english.message).toBe(COMPLETE_REPLY);
+  });
+
+  it("localizes early stopping messages for Spanish lessons", async () => {
+    await withContentLanguage("es", async () => {
+      const unclear = deps({ ...classified, unclear: true });
+      const refused = scriptedDeps(() => ({ stopReason: "refusal" }));
+      expect((await scopeCourse("?", [], { meter: unclear.metered })).message).toContain("¿Qué");
+      expect((await scopeCourse("x", [], { meter: refused.metered })).message).toContain(
+        "reformular",
+      );
+    });
+  });
+
   it("classifies, probes for anchors and asks the one question that matters, with no outline yet", async () => {
     const { metered, asked } = deps(classified);
     const draft = await scopeCourse("vaccines for high school", [], { meter: metered, search });

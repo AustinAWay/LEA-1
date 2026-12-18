@@ -10,7 +10,7 @@ const SIMILARITY = "similarity_boost";
 const BOOST = "use_speaker_boost";
 const CHARACTERS_AT_NORMAL_PACE = 415;
 export const ELEVENLABS_MODEL = "eleven_multilingual_v2";
-const DEFAULT_VOICE = "hpp4J3VqNfWAUOO0d1Us";
+const DEFAULT_VOICE = { en: "hpp4J3VqNfWAUOO0d1Us", es: "gOupLcAkjEnguROwi4oS" };
 
 interface TakeRequest {
   text: string;
@@ -39,7 +39,7 @@ export async function recordSpeech(
   send: (voice: string, init: RequestInit) => Promise<Response>,
 ) {
   checkVoiceBudget([line]);
-  const voice = line.voice ?? DEFAULT_VOICE;
+  const voice = line.voice ?? DEFAULT_VOICE[line.language];
   if (!/^[a-zA-Z0-9]{10,64}$/u.test(voice)) throw new Error("Invalid voiceId");
   const speed = line.shortClips
     ? Math.min(

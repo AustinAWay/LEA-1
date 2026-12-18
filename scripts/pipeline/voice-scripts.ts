@@ -9,12 +9,14 @@ import { loadVoiceProfile } from "../../src/pipeline/audio/voice-profile.ts";
 import { isStandIn } from "../../src/pipeline/cost/cost-event.ts";
 import type { CourseFile } from "../../src/pipeline/course/types.ts";
 import { lexiconDigest } from "../../src/pipeline/display/pronunciation.ts";
-import { LOCAL_VOICE } from "../../src/pipeline/model/stand-ins/voice.ts";
+import type { ContentLanguage } from "../../src/pipeline/language.ts";
+import { localVoice } from "../../src/pipeline/model/stand-ins/voice.ts";
 import type { RecordCost, ToolLayer } from "../../src/pipeline/tools/layer.ts";
 import { pickVoice } from "../../src/pipeline/tools/pick.ts";
 import { voiceTool } from "../../src/pipeline/tools/services.ts";
 
 interface VoiceOptions {
+  readonly language?: ContentLanguage;
   readonly courseFile: CourseFile | null;
   readonly profile: string | undefined;
   readonly apiKey: string | undefined;
@@ -26,10 +28,16 @@ interface VoiceOptions {
   readonly wanted: readonly string[];
 }
 
+function scriptVoice({ layer, profile, language }: VoiceOptions) {
+  if (isStandIn(layer.driver)) return localVoice(language ?? "en");
+  const selected = loadVoiceProfile(profile);
+  return language === "es" ? { ...selected, language } : selected;
+}
+
 export async function voiceScripts(options: VoiceOptions) {
   const { courseFile, apiKey, layer, record, concurrency, scriptsDir, audioDir, wanted } = options;
   const driver = layer.driver;
-  const baseVoice = isStandIn(driver) ? LOCAL_VOICE : loadVoiceProfile(options.profile);
+  const baseVoice = scriptVoice(options);
 
   const dictionaryKey = isStandIn(driver) ? undefined : apiKey;
   const course: CourseVoice = courseFile

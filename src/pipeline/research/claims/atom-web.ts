@@ -1,6 +1,7 @@
 import { BadRecordError, ModelDeclinedError } from "../../atoms/ask.ts";
 import type { Metered } from "../../atoms/deps.ts";
 import { findWebAddresses } from "../../gates/output-screen.ts";
+import { inSpanish } from "../../language.ts";
 import { queryKey } from "../../model/stand-ins/search.ts";
 import { mapPool } from "../../run/pool.ts";
 import { searchTool } from "../../tools/services.ts";
@@ -16,8 +17,8 @@ import {
   type Passage,
   publisher,
   type Target,
-  terms,
 } from "./atom-library.ts";
+import { queryTerms } from "./atom-terms.ts";
 import type { AtomClaim, AtomResearchInput, AtomResearchLimits } from "./atom-types.ts";
 
 const PARALLEL_CALLS = 4;
@@ -64,7 +65,7 @@ function publicTerms(text: string) {
     if (!searchQuery.safeParse(text.slice(start, start + MAX_QUERY_LENGTH)).success) return null;
     if (start + MAX_QUERY_LENGTH >= text.length) break;
   }
-  return terms(text);
+  return queryTerms(text);
 }
 
 export function queriesFor({ statement, topic }: AtomClaim) {
@@ -75,10 +76,13 @@ export function queriesFor({ statement, topic }: AtomClaim) {
   const focus = [
     ...new Set([...subject.slice(0, 4), ...words.slice(0, 8), ...datesAndValues, ...words]),
   ].slice(0, 18);
-  const challenge = "exceptions limitations evidence";
+  const spanish = inSpanish();
+  const challenge = spanish
+    ? "excepciones limitaciones evidencia"
+    : "exceptions limitations evidence";
   while (focus.join(" ").length + challenge.length + 1 > MAX_QUERY_LENGTH) focus.pop();
   if (!words.some((word) => focus.includes(word))) return [];
-  return ["reference", challenge].flatMap((suffix) => {
+  return [spanish ? "referencia" : "reference", challenge].flatMap((suffix) => {
     const result = searchQuery.safeParse(`${focus.join(" ")} ${suffix}`);
     return result.success ? [queryKey(result.data)] : [];
   });

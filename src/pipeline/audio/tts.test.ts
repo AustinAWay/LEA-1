@@ -94,6 +94,19 @@ describe("voiceScript", () => {
     expect(deps.calls).toBe(3);
   });
 
+  it("separates takes in two languages even for identical voice ids and transcripts", async () => {
+    const { scriptsDir, audioDir } = setup({ "001-a.txt": "No." });
+    const path = join(scriptsDir, "001-a.txt");
+    const deps = fakeDeps([goodTake(["No."])]);
+    const spanish = { ...voice, language: "es" };
+    expect((await voiceScript(path, audioDir, voice, deps)).status).toBe("made");
+    expect((await voiceScript(path, audioDir, spanish, deps)).status).toBe("made");
+    expect((await voiceScript(path, audioDir, spanish, deps)).status).toBe("kept");
+    expect(readWordsFile(join(audioDir, "001-a.words.json")).language).toBe("es");
+    expect((await voiceScript(path, audioDir, voice, deps)).status).toBe("made");
+    expect(readWordsFile(join(audioDir, "001-a.words.json"))).not.toHaveProperty("language");
+  });
+
   it("fails after four bad takes with the last reason", async () => {
     const { scriptsDir, audioDir } = setup({ "001-a.txt": "Hi you." });
     const deps = fakeDeps([goodTake(["Hi"])]);

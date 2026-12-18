@@ -1,4 +1,5 @@
 import { INJECTION_PHRASE } from "../../injection-phrase.ts";
+import { inSpanish } from "../../language.ts";
 import { stripInvisible } from "../../prompts/untrusted.ts";
 import type { Candidate } from "../candidate.ts";
 import { refusedBy } from "../checks.ts";
@@ -6,6 +7,7 @@ import { firstUncopiedLine } from "../notation/copied.ts";
 import { plainMaths } from "../notation/latex.ts";
 import { unitName } from "../notation/units.ts";
 import { evidenceClauses, openingCondition, refinementNeed, sentencesOf } from "./atomicity.ts";
+import { clippedSpanishPrefix, clippedSpanishSuffix, spanishMeasure } from "./spanish.ts";
 
 type Assertion = Pick<Candidate, "statement" | "quote" | "notation">;
 
@@ -21,6 +23,10 @@ const TRAILING_CONDITION =
   /\b(?:(?:only |even )?(?:if|when|unless)|provided that|in|on|during|within|among|after|before|under)\s+[^,;!?]+$/iu;
 
 function unitAfter(text: string): string {
+  if (inSpanish()) {
+    const measure = spanishMeasure(text);
+    if (measure) return measure;
+  }
   const unit = UNIT.exec(text)?.[1] ?? "";
   if (unit === "in" && /^\s*in(?:$|[.,;])/u.test(text)) return unit;
   if (/^(?:[%‰°µμ]|percent|ppm|ppb|[A-Z]{2,}$)/u.test(unit)) return unit;
@@ -36,6 +42,7 @@ function missingRestriction(before: string, quote: string): boolean {
       .at(-1)
       ?.trim() ?? "";
   if (openingCondition(prefix) && !openingCondition(quote)) return true;
+  if (inSpanish() && clippedSpanishPrefix(prefix)) return true;
   const qualifier = prefix.match(CAUTION)?.at(-1);
   return qualifier !== undefined && prefix.endsWith(qualifier);
 }
@@ -61,6 +68,7 @@ export function quoteProblem(quote: string, passage: string): string | null {
   if (/[.!?]$/u.test(quote)) return null;
   const suffix = after.split(/[.!?]/u)[0]?.trim() ?? "";
   if (
+    (inSpanish() && clippedSpanishSuffix(suffix)) ||
     TRAILING_CONDITION.exec(suffix)?.index === 0 ||
     /^(?:at|with|without|for|to|from|than|by|between|relative to)\s+/iu.test(suffix)
   )

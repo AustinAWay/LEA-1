@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { expect, it } from "vitest";
+import { withContentLanguage } from "../../language.ts";
 import { positionAt } from "./journey.ts";
 import { renderScene } from "./scene.ts";
 import { sceneSchema } from "./scene-schema.ts";
@@ -74,6 +75,18 @@ it("separates the motion prompt from the solution and rasterizes each phase", as
   expect(solution).toContain("Displacement");
   expect(solution).not.toContain("≈");
 });
+it("shows decimal commas on the Spanish train's clock and position readout", () => {
+  const trip = {
+    ...scene,
+    readout: "route" as const,
+    positionLabel: "Posición",
+    timeLabel: "Tiempo",
+  };
+  const frame = withContentLanguage("es", () => renderScene(trip, 0.09, {}));
+  expect(frame).toContain(">≈ 0,5 s<");
+  expect(frame).toContain(">≈ 2 m<");
+});
+
 it("uses endpoints even for a negative initial position, a reversal or a stationary object", () => {
   const stops = [
     { at: 0, position: -1 },

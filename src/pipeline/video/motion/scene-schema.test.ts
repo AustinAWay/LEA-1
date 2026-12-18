@@ -1,8 +1,48 @@
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { sceneSchema } from "./scene-schema.ts";
+import { withContentLanguage } from "../../language.ts";
+import { academicScene, diagramScene, sceneSchema } from "./scene-schema.ts";
 
 const subject = { label: "Input", icon: "array" };
+
+it("checks Spanish scene copy without translating mathematical expressions", () => {
+  const foreign = {
+    kind: "retrieval",
+    question: "¿Qué dato falta?",
+    answer: "The total is missing.",
+  };
+  expect(sceneSchema.safeParse(foreign).success).toBe(true);
+  withContentLanguage("es", () => {
+    expect(sceneSchema.safeParse(foreign).success).toBe(false);
+    expect(sceneSchema.safeParse({ ...foreign, answer: "El total." }).success).toBe(true);
+    expect(
+      sceneSchema.safeParse({ ...foreign, question: "Qué dato falta?", answer: "El total." })
+        .success,
+    ).toBe(false);
+    const steps = [
+      { expression: "? + 1 = 4", reason: "Falta el valor inicial." },
+      { expression: "4 − 1 = 3", reason: "Resta un punto." },
+    ];
+    expect(
+      sceneSchema.safeParse({ kind: "worked", title: "El valor inicial", steps }).success,
+    ).toBe(true);
+  });
+});
+
+it("rejects duplicate group labels written with different encodings of a Spanish accent", () => {
+  const group = {
+    kind: "overlap",
+    title: "Instrumentos",
+    left: { label: "Percusión", total: 10 },
+    right: { label: "PERCUSIO\u0301N", total: 8 },
+    shared: 2,
+    sharedLabel: "Ambos",
+  };
+  expect(sceneSchema.safeParse(group).success).toBe(false);
+  expect(sceneSchema.safeParse({ ...group, right: { label: "Viento", total: 8 } }).success).toBe(
+    true,
+  );
+});
 
 it("provides a closed diagram vocabulary to the storyteller", () => {
   const schema = z.toJSONSchema(sceneSchema, { target: "draft-7" });
@@ -40,4 +80,26 @@ it.each([-1, 1e10, Infinity, NaN, "1"])("rejects invalid quantity %s", (value) =
   expect(
     sceneSchema.safeParse({ kind: "quantities", title: "Areas", unit: "m²", items }).success,
   ).toBe(false);
+});
+
+it("permits math placeholders in Spanish examples while validating visible prose", () => {
+  withContentLanguage("es", () => {
+    const panel = { image: "suma.png", heading: "¿Cuánto suman?" };
+    const illustration = (item: string) =>
+      academicScene.safeParse({
+        kind: "academic",
+        board: [{ ...panel, example: { shape: "plain", items: ["2", "3", item] } }],
+      }).success;
+    const diagram = (term: string) =>
+      diagramScene.safeParse({
+        kind: "diagram",
+        board: { title: "La suma", left: { label: "Operación", terms: [term] } },
+      }).success;
+    expect(illustration("?")).toBe(true);
+    expect(diagram("2 + 3 = ?")).toBe(true);
+    for (const value of ["Cuánto suman?", "The total is five.", "2 + 3 = ??"]) {
+      expect(illustration(value)).toBe(false);
+      expect(diagram(value)).toBe(false);
+    }
+  });
 });

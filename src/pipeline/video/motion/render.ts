@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import sharp from "sharp";
+import { type ContentLanguage, inSpanish, withContentLanguage } from "../../language.ts";
 import { writeFileAtomic, writeJsonAtomic } from "../../run/json-file.ts";
 import { chaptersText, ffMetadata } from "../segments.ts";
 import { loadArtwork } from "./academic.ts";
@@ -22,6 +23,7 @@ import { frameAt } from "./timeline.ts";
 import { voiceTrack } from "./track.ts";
 
 interface RenderOptions {
+  readonly language?: ContentLanguage;
   readonly audioDir: string;
   readonly title: string;
   readonly outPath: string;
@@ -110,6 +112,7 @@ async function build(plan: MotionPlan, options: RenderOptions, dir: string) {
   );
   const manifest = {
     format: "motion-film-v1",
+    ...(inSpanish() && { language: "es" }),
     title,
     ...report,
     sha256: Object.fromEntries(hashes),
@@ -126,7 +129,10 @@ export async function renderMotion(plan: MotionPlan, options: RenderOptions) {
   mkdirSync(dirname(target), { recursive: true });
   const dir = mkdtempSync(join(dirname(target), ".render-"));
   try {
-    const { manifest, files } = await build(plan, options, dir);
+    const render = () => build(plan, options, dir);
+    const { manifest, files } = await (options.language
+      ? withContentLanguage(options.language, render)
+      : render());
     for (const suffix of files)
       renameSync(join(dir, `film${suffix}`), `${target.slice(0, -4)}${suffix}`);
     return manifest;

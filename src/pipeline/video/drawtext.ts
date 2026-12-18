@@ -1,3 +1,4 @@
+import { inSpanish } from "../language.ts";
 import type { Segment } from "./segments.ts";
 
 export interface VideoStyle {
@@ -23,10 +24,11 @@ export function drawtextFilters(
   const font = ffQuote(style.font);
   const bold = ffQuote(style.boldFont);
   const total = segments.length;
+  const unitLabel = inSpanish() ? "Unidad" : "Unit";
   const filters: string[] = [];
   segments.forEach((s, k) => {
     const enable = `between(t\\,${s.start.toFixed(2)}\\,${s.end.toFixed(2)})`;
-    const unit = ffQuote(writeText(`u${k}`, `Unit ${s.unit}  ·  ${s.unitTitle}`));
+    const unit = ffQuote(writeText(`u${k}`, `${unitLabel} ${s.unit}  ·  ${s.unitTitle}`));
     const title = ffQuote(writeText(`t${k}`, s.title));
     const count = ffQuote(writeText(`n${k}`, `${s.n} / ${total}`));
     filters.push(

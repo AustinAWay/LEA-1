@@ -3,9 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseCourse } from "../../course/load-course.ts";
+import { withContentLanguage } from "../../language.ts";
 import { sha256 } from "../../run/inputs-hash.ts";
 import type { ScriptCell } from "../../run/scripts/script-cell.ts";
 import { checkCell, loadNarrations, matchesTake } from "./narration.ts";
+import { simpleStoryboard } from "./simple.ts";
 
 const folders: string[] = [];
 afterEach(() => {
@@ -67,7 +69,13 @@ const course = parseCourse(
   },
   "motion",
 );
-function read(script: string, tokens: string[], c: ScriptCell = cell, target = course) {
+function read(
+  script: string,
+  tokens: string[],
+  c: ScriptCell = cell,
+  target = course,
+  language?: string,
+) {
   const dir = mkdtempSync(join(tmpdir(), "motion-"));
   folders.push(dir);
   writeFileSync(join(dir, "001-recall.txt"), script);
@@ -75,6 +83,7 @@ function read(script: string, tokens: string[], c: ScriptCell = cell, target = c
     join(dir, "001-recall.words.json"),
     JSON.stringify({
       id: cell.stem,
+      language,
       words: tokens.map((w, i) => ({ w, s: i * 0.4, e: i * 0.4 + 0.34 })),
       duration: tokens.length * 0.4,
     }),
@@ -133,6 +142,58 @@ describe("binding a voice take to checked course facts", () => {
   it("allows a spoken form while rejecting a changed number", () => {
     expect(matchesTake("Count 10 emails.", ["Count", "ten", "emails."], [])).toBe(true);
     expect(matchesTake("Count 11 emails.", ["Count", "ten", "emails."], [])).toBe(false);
+  });
+  it("accepts equivalent Spanish accents but rejects altered meanings and wrong-language takes", () => {
+    const tokens = ["¿Cua\u0301ntos", "años?", "tres."];
+    withContentLanguage("es", () => {
+      expect(matchesTake("¿Cuántos años? 3.", tokens, [])).toBe(true);
+      expect(matchesTake("¿Cuántos años? 4.", tokens, [])).toBe(false);
+      expect(matchesTake("Sí.", ["Si."], [])).toBe(false);
+      expect(() => read("Hola.", ["Hola."], cell, course, "en")).toThrow(/language/);
+      expect(read("Hola.", ["Hola."], cell, course, "es-MX")).toHaveLength(1);
+      expect(read("Hola.", ["Hola."])).toHaveLength(1);
+    });
+    expect(() => read("Hola.", ["Hola."], cell, course, "es")).toThrow(/language/);
+  });
+  it("keeps paragraph citations aligned when the Spanish take expands a percentage", () => {
+    withContentLanguage("es", () => {
+      const script =
+        "¿Qué pasa si solo recuperas el 50 % de los artículos?\n\nEso equivale a la mitad del grupo.";
+      const spoken =
+        "¿Qué pasa si solo recuperas el cincuenta por ciento de los artículos? Eso equivale a la mitad del grupo.";
+      const [n] = read(script, spoken.split(" "));
+      const fact = n?.facts[0];
+      if (!n || !fact) throw new Error("Missing narration");
+      const plans = new Map([
+        [
+          cell.id,
+          {
+            cell: { kind: "topic" as const, id: cell.id },
+            steps: [
+              { paragraph: 1, move: "retrieve" as const, sources: [] },
+              {
+                paragraph: 2,
+                move: "reconstruct" as const,
+                sources: [{ ...fact, role: "definition" as const }],
+              },
+            ],
+            checks: [
+              {
+                kind: "compare",
+                cue: { paragraph: 1, position: "last" },
+                answer: { paragraph: 2, sourceIds: [fact.id] },
+                feedback: { paragraph: 3, sourceIds: [fact.id] },
+              },
+            ] as const,
+          },
+        ],
+      ]);
+      expect(n.script).toBe(script);
+      expect(simpleStoryboard([n], new Map(), plans).parts[0]?.shots).toMatchObject([
+        { word: 1, atoms: [] },
+        { word: 13, atoms: [1], scene: { text: "Eso equivale a la mitad del grupo." } },
+      ]);
+    });
   });
   it("rejects a different recorded script or stale output screen", () => {
     expect(() => read("Find positives.", ["Find", "negatives."])).toThrow(/mismatched narration/);

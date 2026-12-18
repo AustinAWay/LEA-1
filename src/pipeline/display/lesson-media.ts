@@ -1,4 +1,5 @@
 import type { ScriptSentence } from "../../../contracts/course/lesson-media.ts";
+import { inSpanish } from "../language.ts";
 
 export interface DisplayWord {
   readonly text: string;
@@ -17,12 +18,18 @@ export interface SourceAtom {
 
 const WORD = /\S+/gu;
 const wordCount = (text: string) => text.match(WORD)?.length ?? 0;
-const SENTENCE_END = /(?<=[.!?…]["'”’)\]]*)\s+(?=\S)/u;
+const SENTENCE_END = /(?<=[.!?…]["'”’»)\]]*)\s+(?=\S)/u;
 const TERM = /[\p{L}\p{N}]+/gu;
 const MIN_SHARED = 2;
 const MIN_TERM_LENGTH = 3;
 const STOP_WORDS = new Set(
   "the and for are but not you all any can had her was one our out has his how its may new now old see two way who did get him let say she too use that with have this will your from they know want been good much some time very when come here just like without long make many more only over such take than them well were what into also each most then these those which while where their there about after again other would could should because before being between through during under".split(
+    " ",
+  ),
+);
+
+const SPANISH_STOP_WORDS = new Set(
+  "algo algún alguna algunos algunas ante antes aquí así cada como cómo con contra cual cuál cuando cuándo del desde donde dónde durante ella ellas ellos entre era eran esa esas ese esos esta está están estas este esto estos fue hace hasta hay las les los muy nos otra otras otro otros para pero por porque puede que qué quien quién sea ser sido sin sobre son sus también tan tener tiene toda todas todo todos tras una unas unos".split(
     " ",
   ),
 );
@@ -35,9 +42,14 @@ export function displayWords(text: string): DisplayWord[] {
   }));
 }
 
+function normalized(text: string) {
+  return text.normalize(inSpanish() ? "NFC" : "NFKD").toLowerCase();
+}
+
 function termsOf(text: string): Set<string> {
-  const terms = text.normalize("NFKD").toLowerCase().match(TERM) ?? [];
-  return new Set(terms.filter((term) => term.length >= MIN_TERM_LENGTH && !STOP_WORDS.has(term)));
+  const stopWords = inSpanish() ? SPANISH_STOP_WORDS : STOP_WORDS;
+  const terms = normalized(text).match(TERM) ?? [];
+  return new Set(terms.filter((term) => term.length >= MIN_TERM_LENGTH && !stopWords.has(term)));
 }
 
 function shared(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
@@ -75,7 +87,8 @@ export interface ExhibitPlace {
   readonly stepAtWord: number[];
 }
 
-const bare = (word: string) => word.replace(/^[^\p{L}\p{N}]+|[.,;:!?…"'”’)\]]+$/gu, "");
+const bare = (word: string) =>
+  word.normalize("NFC").replace(/^[^\p{L}\p{N}]+|[.,;:!?…"'”’»)\]]+$/gu, "");
 
 function stepWord(words: readonly string[], step: string, from: number): number | null {
   const want = step.split(/\s+/u).filter(Boolean).map(bare);
@@ -111,14 +124,16 @@ export function placeExhibit(
   return { shownAtWord: stepAtWord[0] ?? sentenceWord, stepAtWord };
 }
 
-const plain = (word: string) =>
-  word
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
+const plain = (word: string) => normalized(word).replace(/[^\p{L}\p{N}]/gu, "");
 
 const IMAGE_WORDS = new Set(
   "image picture photo photograph illustration drawing drawn diagram timeline numbered fact facts course marking".split(
+    " ",
+  ),
+);
+
+const SPANISH_IMAGE_WORDS = new Set(
+  "imagen foto fotografía ilustración dibujo dibujado diagrama cronología numerado numerados dato datos hecho hechos curso".split(
     " ",
   ),
 );
@@ -144,10 +159,11 @@ export function imageWord(
   subject: ImageSubject,
 ): number {
   const named = termsOf(subject.topicName);
+  const imageWords = inSpanish() ? SPANISH_IMAGE_WORDS : IMAGE_WORDS;
   const wanted = new Set(
     [subject.alt, ...subject.shows.map((atom) => atom.statement)]
       .flatMap((said) => [...termsOf(said)])
-      .filter((term) => !named.has(term) && !IMAGE_WORDS.has(term)),
+      .filter((term) => !named.has(term) && !imageWords.has(term)),
   );
   if (wanted.size) {
     let index = 0;

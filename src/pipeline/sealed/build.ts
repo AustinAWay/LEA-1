@@ -4,7 +4,9 @@ import type { AtomBrief } from "../atoms/library.ts";
 import { PromptBlock, prompt } from "../atoms/prompt.ts";
 import { briefBlock, objectivesBlock } from "../atoms/render.ts";
 import { classifyWebAddresses } from "../gates/web-addresses.ts";
+import { inSpanish } from "../language.ts";
 import { type SealedRecord, sealedRecord, sealedTool } from "../questions/records.ts";
+import { spanishProse } from "../reading/spanish.ts";
 
 type SealedKind = "assessment" | "task" | "learner" | "written";
 
@@ -81,6 +83,10 @@ function itemProblem(
     return `it names ${item.objective}, which is not an outline topic`;
   if (classifyWebAddresses(`${item.text} ${item.answer}`).addresses.length > 0) {
     return "it holds a web address";
+  }
+  if (inSpanish()) {
+    const issue = spanishProse(item.text) ?? spanishProse(item.answer);
+    if (issue) return issue;
   }
   if (item.kind === "task" || item.kind === "written") return null;
   const from = passages.find((entry) => entry.label === item.source);

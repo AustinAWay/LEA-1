@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Scope | Split the goal into teachable skills. Trace missing foundations and order their dependencies. | [Goal](../../src/pipeline/goal/depth/run.ts) |
 | Research | Verify quotes against the retrieved pages. Require three eligible publishers by default. Keep assessment cases hidden from the writer. | [Sources](../../scripts/pipeline/production/references.ts) |
-| Script | Select objectives, check a worked example and plan the explanation. A topic aims for 64 words with a 72-word ceiling. | [Inputs](../../scripts/pipeline/production/writer-inputs.ts) · [Prompts](../../src/pipeline/prompts) |
+| Script | Select objectives, check a worked example and plan the explanation. A topic aims for 64 words with a 72-word ceiling. Spanish recaps that cover three or more members can use up to 80 words. | [Inputs](../../scripts/pipeline/production/writer-inputs.ts) · [Prompts](../../src/pipeline/prompts) |
 | Review | Run deterministic checks and model reviews. Repair the first blocking issue and restart at coverage. Hold unresolved scripts. | [Checks](../../src/pipeline/gates) · [Writer](../../scripts/pipeline/production/scripts.ts) |
 | Transfer | Test new cases against the approved scripts. With `--questions`, check practice items with and without the source facts. | [Transfer](../../scripts/pipeline/production/transfer.ts) · [Practice](../../scripts/pipeline/production/questions.ts) |
 | Narration | Match the approved text, word timings and audio. | [Voice](../../scripts/pipeline/production/narrate.ts) |
@@ -41,7 +41,7 @@ For live ElevenLabs narration, create `~/.config/lea/elevenlabs.json` outside th
 {"apiKey": "your-key", "maxCharacters": 2000}
 ```
 
-The CLI uses this profile automatically for live gateway runs. Add `voiceId` to select a speaker. The character limit applies to narration only. Research and writing can incur costs first.
+The CLI uses this profile automatically for live gateway runs. Spanish narration defaults to Darian, the male voice in the Atoms demo. Set `voiceId` to choose a different speaker. The character limit applies to narration only. Research and writing can incur costs first.
 
 With no profile, the CLI uses Cartesia. Set `CARTESIA_API_KEY` in `.env`. Set `CARTESIA_VOICE_ID` to choose a different speaker. A Cartesia profile passed with `--voice` takes priority. Supplied audio and offline replay skip live narration.
 

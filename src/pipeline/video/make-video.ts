@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readWordsFile } from "../audio/words-file.ts";
+import { inSpanish } from "../language.ts";
 import { writeFileAtomic, writeJsonAtomic } from "../run/json-file.ts";
 import { runPool } from "../run/pool.ts";
 import type { ScriptCell } from "../run/scripts/script-cell.ts";
@@ -92,6 +93,7 @@ export async function makeVideo(args: MakeVideoArgs): Promise<MakeVideoResult> {
       ...["-map", "0:v", "-map", "1:a", "-map_metadata", "2", "-map_chapters", "2"],
       ...["-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", "28"],
       ...["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest"],
+      ...(inSpanish() ? ["-metadata:s:a:0", "language=spa"] : []),
       ...["-movflags", "+faststart", args.outPath],
     ]);
     const base = stemOf(args.outPath);

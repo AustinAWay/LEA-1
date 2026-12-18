@@ -9,6 +9,7 @@ export interface AtomClaim
   readonly id: string;
   readonly topic: string;
   readonly embedding?: readonly number[];
+  readonly topicPassages?: readonly string[];
 }
 
 export interface AtomSource extends LibrarySource {

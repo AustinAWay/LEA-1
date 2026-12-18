@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { withContentLanguage } from "../../language.ts";
 import { ffMetadata } from "../segments.ts";
 import { ffmpegArguments } from "./encode.ts";
 import { board, take } from "./fixtures.test-support.ts";
@@ -47,6 +48,15 @@ describe("voiceTrack", () => {
       ).rejects.toThrow(/timings/);
     },
   );
+});
+
+it("marks Spanish audio and subtitles and leaves the default encoding unchanged", () => {
+  const files = { audio: "audio", captions: "cc", metadata: "text", output: "movie.mp4" };
+  const args = withContentLanguage("es", () => ffmpegArguments(files));
+  for (const flag of ["-metadata:s:a:0", "-metadata:s:s:0"]) {
+    expect(args[args.indexOf(flag) + 1]).toBe("language=spa");
+  }
+  expect(ffmpegArguments(files)).not.toContain("language=spa");
 });
 
 it("keeps chapter-like text and filenames literal", () => {

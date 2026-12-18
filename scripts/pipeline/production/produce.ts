@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { loadCourse } from "../../../src/pipeline/course/load-course.ts";
 import type { Course } from "../../../src/pipeline/course/types.ts";
 import { type CourseMaterial, deepGoal } from "../../../src/pipeline/goal/depth/run.ts";
+import { withContentLanguage } from "../../../src/pipeline/language.ts";
 import type { BankedQuestion } from "../../../src/pipeline/questions/bank.ts";
 import { prepareAcademic } from "../../../src/pipeline/video/motion/academic.ts";
 import { directMotion } from "../../../src/pipeline/video/motion/director.ts";
@@ -36,7 +37,7 @@ import {
   publishResumed,
   type ApprovedScripts as Scripts,
 } from "./scripts.ts";
-import { productionSession } from "./session.ts";
+import { productionSession, sessionReviews } from "./session.ts";
 import { measureTransfer } from "./transfer.ts";
 import { type Attempt, runInWorkspace } from "./workspace.ts";
 
@@ -89,7 +90,8 @@ async function film(
   const index = playbackIndex(lessonIndex(plan, scripts, assessment.references), playback.clips);
   run.output.write("lesson.sources.json", index);
   exportPractice(run, index, assessment.exam, plan.narrations, assessment.bank);
-  run.output.write("08-reviews.json", directed.reviews);
+  const reviews = args.sessionAuthored ? sessionReviews(directed.reviews) : directed.reviews;
+  run.output.write("08-reviews.json", reviews);
   run.output.write("08-storyboard.json", plan.board);
   run.output.write("08-motion.json", plan.report);
   run.output.write("clips.json", playback.index);
@@ -99,6 +101,7 @@ async function film(
   run.step("video");
   for (const video of playback.videos) {
     const result = await renderMotion(video.plan, {
+      language: args.language,
       audioDir: join(run.dir, "audio"),
       outPath: join(run.dir, `${video.stem}.mp4`),
       title: video.title,
@@ -165,7 +168,7 @@ async function produceLesson(
   if (args.through === "scripts") return { status: "stopped", stage: "scripts" } as const;
   if (!researched) return finishLesson(ctx, writer, scripts, supplied);
   const { references, material } = researched;
-  const exam = await measureTransfer(run, providers.deps, references, scripts, args.concurrency);
+  const exam = await measureTransfer(run, providers.deps, references, scripts, args);
   if (exam.some((q) => !q.passed))
     return {
       status: "blocked",
@@ -217,22 +220,24 @@ export async function runProduction(
 ) {
   const args = await resolveProductionArgs(argv, cwd);
   if (args.input.from) args.input.from = locateProduction(args.input.from).dir;
-  return runInWorkspace(args, log, async (run) => {
-    if (args.input.course && args.through === "prompts") {
-      run.output.writeText("course.json", readFileSync(args.input.course, "utf8"));
-      prepareScripts(run, writingCourse(run, args));
-      return { status: "stopped", stage: "prompts" };
-    }
-    const reuse = args.reuse ? await reusableAnswers(args.reuse) : undefined;
-    const replay = args.academic && args.replay ? copyRecordings(args.replay, run) : args.replay;
-    const providers = args.session
-      ? productionSession(args, run, reuse)
-      : productionProviders({ ...args, replay }, run);
-    try {
-      return await generate({ args, run, providers });
-    } finally {
-      providers.save();
-      saveRecipe(args, run);
-    }
-  });
+  return withContentLanguage(args.language, () =>
+    runInWorkspace(args, log, async (run) => {
+      if (args.input.course && args.through === "prompts") {
+        run.output.writeText("course.json", readFileSync(args.input.course, "utf8"));
+        prepareScripts(run, writingCourse(run, args));
+        return { status: "stopped", stage: "prompts" };
+      }
+      const reuse = args.reuse ? await reusableAnswers(args.reuse) : undefined;
+      const replay = args.academic && args.replay ? copyRecordings(args.replay, run) : args.replay;
+      const providers = args.session
+        ? productionSession(args, run, reuse)
+        : productionProviders({ ...args, replay }, run);
+      try {
+        return await generate({ args, run, providers });
+      } finally {
+        providers.save();
+        saveRecipe(args, run);
+      }
+    }),
+  );
 }

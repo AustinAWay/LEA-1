@@ -2,8 +2,10 @@ import { readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import { SAFE_FETCH_LIMITS } from "../../../src/framework/safe-fetch.ts";
+import { inSpanish } from "../../../src/pipeline/language.ts";
 import type { SearchHit } from "../../../src/pipeline/model/stand-ins/search.ts";
-import { publisher, terms } from "../../../src/pipeline/research/claims/atom-library.ts";
+import { publisher } from "../../../src/pipeline/research/claims/atom-library.ts";
+import { terms } from "../../../src/pipeline/research/claims/atom-terms.ts";
 import { cleanPageText, fingerprintOf } from "../../../src/pipeline/research/clean.ts";
 import { cleanLink, type FetchedPage, readResponse } from "../../../src/pipeline/research/page.ts";
 import { searchQuery } from "../../../src/pipeline/research/query.ts";
@@ -36,10 +38,12 @@ function localHtml(root: string, file: string) {
 }
 
 function selectParagraphs(page: FetchedPage, passages: string[]) {
-  const filters = passages.map((part) => part.toLowerCase());
+  const spanish = inSpanish();
+  const key = (text: string) => (spanish ? text.normalize("NFC") : text).toLowerCase();
+  const filters = passages.map(key);
   const missing = new Set(filters);
   const selected = page.text.split("\n").filter((line) => {
-    const lower = line.toLowerCase();
+    const lower = key(line);
     let found = false;
     for (const filter of filters) {
       if (!lower.includes(filter)) continue;

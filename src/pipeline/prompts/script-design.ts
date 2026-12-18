@@ -15,6 +15,7 @@ import {
   selectedIds,
   type WorkedExample,
 } from "./design-schema.ts";
+import { instructionSystem } from "./instruction-language.ts";
 import { type InstructionPlan, instructionPlan } from "./instruction-plan.ts";
 import { writerTypeOf } from "./topic-type.ts";
 import { promptText, wrapUntrusted } from "./untrusted.ts";
@@ -179,8 +180,11 @@ ${wrapUntrusted("course", JSON.stringify(data))}`;
 }
 
 export function selectionPrompt(brief: Brief, history: unknown) {
+  const task = brief.reasoning
+    ? `${selectSystem}\n${reasoningGuide(brief.reasoning)}`
+    : selectSystem;
   return {
-    system: brief.reasoning ? `${selectSystem}\n${reasoningGuide(brief.reasoning)}` : selectSystem,
+    system: instructionSystem("scriptWriter", task),
     user: jsonInput({ ...brief, history }),
   };
 }

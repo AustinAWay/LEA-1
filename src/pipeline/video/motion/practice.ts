@@ -2,6 +2,7 @@ import { scriptTokens } from "../../audio/take-check.ts";
 import type { WordTiming } from "../../audio/words-file.ts";
 import { toSpoken } from "../../display/normalize.ts";
 import { inlinePronunciations, type LexiconEntry } from "../../display/pronunciation.ts";
+import { sameWord } from "./narration.ts";
 import type { Narration, PracticeGap, Storyboard } from "./timeline.ts";
 
 type Exchange = { readonly cue: string; readonly answer: string };
@@ -10,8 +11,8 @@ function positions(cue: string, answer: string, words: readonly WordTiming[]) {
   const response = scriptTokens(answer);
   if (!question.length || !response.length) return [];
   const tokens = [...question, ...response];
-  return words.flatMap(({ w }, i) => {
-    if (w !== tokens[0] || !tokens.every((text, j) => words[i + j]?.w === text)) return [];
+  return words.flatMap((_, i) => {
+    if (!tokens.every((text, j) => sameWord(text, words[i + j]?.w))) return [];
     return [{ cue: i + 1, reveal: i + 1 + question.length }];
   });
 }

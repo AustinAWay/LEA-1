@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { ContentLanguage } from "../language.ts";
 import type { EnvVars } from "../run/env.ts";
 import { readJsonFile } from "../run/json-file.ts";
 
@@ -9,6 +10,14 @@ export interface VoiceProfile {
   language: string;
   emotion: string;
   pronunciationDictId?: string | null;
+}
+
+export function voiceLanguage(profile: VoiceProfile): ContentLanguage {
+  return /^es(?:-|$)/i.test(profile.language) ? "es" : "en";
+}
+
+export function voiceLanguageKey(profile: VoiceProfile): string {
+  return profile.language === "en" ? "" : `${profile.language}\0`;
 }
 
 const DEFAULT_VOICE_PROFILE = import.meta.dirname

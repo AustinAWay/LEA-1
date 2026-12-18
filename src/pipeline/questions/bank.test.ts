@@ -206,6 +206,27 @@ describe("buildTopicBank", () => {
     expect(bank.singleForm).toContain("def");
   });
 
+  it("uses a clue detected by the evidence reader even when the wording reader missed it", async () => {
+    const regular = questionScript();
+    const clue = "Only one answer matches the gender of the article.";
+    const flagged = questionScript({ basis: "wording", note: clue });
+    const run = metered((request, asked) =>
+      request.label === "question solver (atoms, recall:def)"
+        ? flagged(request, asked)
+        : regular(request, asked),
+    );
+    const bank = await buildTopicBank(
+      { ...input, brief: { ...BRIEF, narration: "A short lesson." } },
+      run.flat,
+    );
+    const flags = bank.questions.filter((entry) => entry.giveawayRisk);
+    expect(flags.map((entry) => entry.draft.plan.id)).toEqual(["recall:def"]);
+    expect(run.asked.some((request) => request.user.includes(clue))).toBe(true);
+    expect(
+      run.asked.some((request) => request.label === "question solver (no atoms, recall:def)"),
+    ).toBe(true);
+  });
+
   it("rewrites a question a solver with no atoms could answer from its wording, then keeps it flagged", async () => {
     const run = made({
       basis: "wording",

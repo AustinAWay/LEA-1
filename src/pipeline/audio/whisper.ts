@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { providerUrl } from "../../../legal/hosts.ts";
+import { inSpanish } from "../language.ts";
 import { SERVICE_MODELS, vendorModelId } from "../models.ts";
 import { providerErrorFrom } from "../tools/provider-error.ts";
 import type { Transcript } from "../tools/services.ts";
@@ -14,7 +15,7 @@ export async function transcribe(
 ): Promise<Transcript> {
   const form = new FormData();
   form.append("model", vendorModelId(SERVICE_MODELS.narrationCheck.model));
-  form.append("language", "en");
+  form.append("language", inSpanish() ? "es" : "en");
   form.append("response_format", "verbose_json");
   form.append("timestamp_granularities[]", "word");
   form.append("file", new Blob([readFileSync(audioPath)], { type: "audio/mpeg" }), "a.mp3");

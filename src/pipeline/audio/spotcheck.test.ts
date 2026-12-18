@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { withContentLanguage } from "../language.ts";
 import type { FetchLike } from "./cartesia.ts";
 import { compareHeard, median, spotcheckLine } from "./spotcheck.ts";
 import { transcribe } from "./whisper.ts";
@@ -13,6 +14,12 @@ const script = ["The", "resting", "voltage", "is", "70", "millivolts."].map((w, 
 }));
 
 describe("compareHeard", () => {
+  it("distinguishes different accented words in Spanish", () => {
+    const script = [{ w: "¡Sí!", s: 0, e: 0.4 }];
+    const heard = [{ word: "Sé", start: 0, end: 0.4 }];
+    expect(compareHeard("01", script, heard).differences).toEqual([["sí", "sé"]]);
+  });
+
   it("passes when Whisper hears the script in order at the page's times", () => {
     const heard = script.map((w) => ({ word: w.w, start: w.s + 0.02, end: w.e }));
     const row = compareHeard("001-x", script, heard);
@@ -58,25 +65,29 @@ describe("median", () => {
 });
 
 describe("transcribe", () => {
-  it("posts the audio as multipart and returns word timings", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "whisper-"));
-    const mp3 = join(dir, "a.mp3");
-    writeFileSync(mp3, "ID3");
-    let form: FormData | null = null;
-    const fakeFetch: FetchLike = async (url, init) => {
-      expect(url).toBe("https://api.openai.com/v1/audio/transcriptions");
-      expect(init.redirect).toBe("error");
-      expect(new Headers(init.headers).get("Authorization")).toBe("Bearer key");
-      form = init.body as FormData;
-      return new Response(JSON.stringify({ words: [{ word: "Hi", start: 0.1, end: 0.3 }] }));
-    };
-    expect((await transcribe(mp3, "key", fakeFetch)).words).toEqual([
-      { word: "Hi", start: 0.1, end: 0.3 },
-    ]);
-    const sent = form as FormData | null;
-    expect(sent?.get("timestamp_granularities[]")).toBe("word");
-    expect(sent?.get("model")).toBe("whisper-1");
-  });
+  it.each(["en", "es"] as const)(
+    "posts the audio for %s and returns word timings",
+    async (language) => {
+      const dir = mkdtempSync(join(tmpdir(), "whisper-"));
+      const mp3 = join(dir, "a.mp3");
+      writeFileSync(mp3, "ID3");
+      let form: FormData | null = null;
+      const fakeFetch: FetchLike = async (url, init) => {
+        expect(url).toBe("https://api.openai.com/v1/audio/transcriptions");
+        expect(init.redirect).toBe("error");
+        expect(new Headers(init.headers).get("Authorization")).toBe("Bearer key");
+        form = init.body as FormData;
+        return new Response(JSON.stringify({ words: [{ word: "Hi", start: 0.1, end: 0.3 }] }));
+      };
+      expect(
+        (await withContentLanguage(language, () => transcribe(mp3, "key", fakeFetch))).words,
+      ).toEqual([{ word: "Hi", start: 0.1, end: 0.3 }]);
+      const sent = form as FormData | null;
+      expect(sent?.get("language")).toBe(language);
+      expect(sent?.get("timestamp_granularities[]")).toBe("word");
+      expect(sent?.get("model")).toBe("whisper-1");
+    },
+  );
 
   it("throws on an HTTP error", async () => {
     const dir = mkdtempSync(join(tmpdir(), "whisper-"));

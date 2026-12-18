@@ -1,4 +1,5 @@
 import { LOCKED } from "../config.ts";
+import { inSpanish } from "../language.ts";
 
 export interface WordBudget {
   aim: number;
@@ -11,6 +12,7 @@ const revisionMargin = 20;
 
 export function overviewPacing(memberCount: number, shortClips = false): WordBudget {
   if (shortClips) {
+    if (memberCount >= 3 && inSpanish()) return { aim: 68, cap: 80 };
     return LOCKED.clipBand;
   }
   const required = framingWords + memberAllowance * Math.max(memberCount, 2);

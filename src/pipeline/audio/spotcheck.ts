@@ -1,4 +1,5 @@
 import { matchingBlocks, opcodes } from "./sequence-matcher.ts";
+import { normToken } from "./take-check.ts";
 import { round3, type WordTiming } from "./words-file.ts";
 
 export interface HeardWord {
@@ -21,9 +22,7 @@ const MIN_HEARD_RATIO = 0.93;
 const MAX_MEDIAN_DRIFT_SEC = 0.06;
 const OUTLIER_SEC = 0.35;
 
-const NOT_HEARD_CHAR = /[^a-z0-9]/g;
-
-const heardToken = (word: string): string => word.toLowerCase().replace(NOT_HEARD_CHAR, "");
+const heardToken = (word: string): string => normToken(word).replaceAll("'", "");
 
 export function median(values: readonly number[]): number {
   if (values.length === 0) return Number.NaN;

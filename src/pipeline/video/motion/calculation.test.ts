@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scriptedDeps } from "../../atoms/fixtures/scripted.ts";
+import { withContentLanguage } from "../../language.ts";
 import { directMotion } from "./director.ts";
 import { board, take } from "./fixtures.test-support.ts";
 import type { Scene } from "./scene-schema.ts";
@@ -22,7 +23,36 @@ function example(expression: string) {
   } satisfies Scene;
 }
 
+function spanishCalculation(expression: string) {
+  const input = board();
+  const shots = input.parts[0]?.shots;
+  if (!shots?.[0] || !shots[1]) throw new Error("Missing calculation or practice");
+  shots[0].scene = {
+    kind: "worked",
+    title: "Calcula",
+    steps: [
+      { expression, reason: "Usa los datos" },
+      { expression: "Revisa las unidades", reason: "Comprueba el resultado" },
+    ],
+  };
+  shots[1].scene = { kind: "retrieval", question: "¿Qué grupo?", answer: "Todos los positivos." };
+  return withContentLanguage("es", () => compileStoryboard([take()], input).report.calculations);
+}
+
 describe("worked calculations", () => {
+  it("recomputes Spanish decimal commas and blocks incorrect approximations", () => {
+    for (const expression of ["0,1 + 0,2 = 0,3", "1/3 ≈ 33,3 %", "Proporción = 5/8 = 62,5 %"]) {
+      expect(spanishCalculation(expression)).toMatchObject([
+        { steps: [{ expression, status: "recomputed" }, { status: "review" }] },
+      ]);
+    }
+    expect(() => spanishCalculation("1/3 ≈ 33,4 %")).toThrow(/incorrect calculation/);
+    expect(() => spanishCalculation("0,1 + 0,2 = 0,4")).toThrow(/incorrect calculation/);
+    expect(spanishCalculation("1,2,3 = 123")).toMatchObject([
+      { steps: [{ status: "review" }, { status: "review" }] },
+    ]);
+  });
+
   it.each([
     "9 ÷ 10 = 90%",
     "Recall = 9 / 15 = 60%",

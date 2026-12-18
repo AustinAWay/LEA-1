@@ -2,9 +2,11 @@ import katex from "katex";
 import type { BundledLanguage, createHighlighter } from "shiki";
 import type { Notation } from "../atoms/notation/notation.ts";
 import type { KitExhibit } from "../course/types.ts";
+import { inSpanish } from "../language.ts";
 import { escapeMarkup } from "./escape-markup.ts";
 import { digitsToWords } from "./math-rules.ts";
 import { spokenMath } from "./math-speech.ts";
+import { toSpoken } from "./normalize.ts";
 
 const THEME = "github-light";
 const ALIGNED = /^\s*\\begin\{(?:aligned|align\*?)\}([\s\S]*)\\end\{(?:aligned|align\*?)\}\s*$/u;
@@ -73,6 +75,14 @@ async function drawCode(source: string, language: string | null): Promise<string
 
 function codeAlt(exhibit: KitExhibit): string {
   const lines = exhibit.notation.split("\n").length;
+  if (inSpanish())
+    return (
+      "Código en " +
+      (exhibit.language ?? "texto plano") +
+      ", " +
+      lines +
+      (lines === 1 ? " línea" : " líneas")
+    );
   const language = exhibit.language ?? "plain text";
   return `${language} code, ${lines} ${lines === 1 ? "line" : "lines"}`;
 }
@@ -96,11 +106,27 @@ function drawTable(notation: string): string {
 
 function tableAlt(notation: string): string {
   const [head = [], ...body] = tableRows(notation);
+  if (inSpanish()) {
+    const descriptions = body.map(
+      (cells, index) =>
+        "Fila " +
+        (index + 1) +
+        ". " +
+        cells.map((cell, i) => `${head[i] ?? `columna ${i + 1}`} vale ${cell}`).join(", "),
+    );
+    return toSpoken([`Tabla con columnas ${head.join(", ")}`, ...descriptions].join(". ")).spoken;
+  }
   const rows = body.map(
     (cells, index) =>
       `Row ${index + 1}: ${cells.map((cell, column) => `${head[column] ?? `column ${column + 1}`} is ${cell}`).join(", ")}`,
   );
-  return [`Table with columns ${head.join(", ")}`, ...rows].join(". ");
+  return digitsToWords([`Table with columns ${head.join(", ")}`, ...rows].join(". "));
+}
+
+async function describeMath(lines: string[]) {
+  if (!inSpanish()) return lines.map(spokenMath).join(". ");
+  const { spanishMath } = await import("./spanish-math.ts");
+  return lines.map(spanishMath).join(". ");
 }
 
 export async function drawExhibit(exhibit: KitExhibit): Promise<DrawnExhibit> {
@@ -109,7 +135,7 @@ export async function drawExhibit(exhibit: KitExhibit): Promise<DrawnExhibit> {
       id: exhibit.id,
       kind: exhibit.kind,
       html: drawTable(exhibit.notation),
-      alt: digitsToWords(tableAlt(exhibit.notation)),
+      alt: tableAlt(exhibit.notation),
     };
   }
   if (exhibit.kind === "code") {
@@ -125,6 +151,6 @@ export async function drawExhibit(exhibit: KitExhibit): Promise<DrawnExhibit> {
     id: exhibit.id,
     kind: exhibit.kind,
     html: lines.map(drawLatex).join("\n"),
-    alt: lines.map(spokenMath).join(". "),
+    alt: await describeMath(lines),
   };
 }

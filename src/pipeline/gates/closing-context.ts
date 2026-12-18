@@ -1,5 +1,5 @@
 import { norm } from "../course/term-variants.ts";
-
+import { inSpanish } from "../language.ts";
 import { TOPIC_BEATS } from "./beat-spacing.ts";
 import { targetMatchers } from "./concept-names.ts";
 import { gateResult } from "./gate-result.ts";
@@ -76,7 +76,16 @@ function dependencies(body: string): string[] {
   if (above) references.add(above);
   const history = body.match(/\bas\s+(?:you|we)\s+(?:just\s+)?(?:mentioned|noted|said|saw)\b/i);
   if (history) references.add(history[0]);
-
+  if (inSpanish()) {
+    const scene = body.match(
+      /\b(?:(?:aquel|ese|este) (?:caso|ejemplo|escenario)|(?:aquella|esa|esta) (?:escena|historia|imagen)|(?:la escena|el (?:ejemplo|caso)) anterior)\b/iu,
+    );
+    const previous = body.match(
+      /\bcomo (?:ya )?(?:acabamos de ver|dijimos|viste|vimos|se (?:dijo|explicó|vio) antes)(?!\p{L})/iu,
+    );
+    if (scene) references.add(scene[0]);
+    if (previous) references.add(previous[0]);
+  }
   return Array.from(references, (fragment) => `Requires earlier context: “${fragment}”`);
 }
 

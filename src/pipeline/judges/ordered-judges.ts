@@ -27,7 +27,15 @@ function sequence(input: ReviewInput, draft: Draft) {
   const { script, examples, wordCount } = draft;
   const model = context.models.others;
   const checks = input.checks(draft);
-  const reading = new Set(["readingLevel", "length", "marker", "spokenForm", "unspokenSymbols"]);
+  const reading = new Set([
+    "readingLevel",
+    "length",
+    "marker",
+    "spokenForm",
+    "unspokenSymbols",
+    "spanishLanguage",
+    "spanishReadability",
+  ]);
   const stages: (() => Promise<GateResult>)[] = [
     ...checks.filter((g) => reading.has(g.gate)).map((g) => async () => g),
     () =>

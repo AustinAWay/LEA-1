@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withContentLanguage } from "../language.ts";
 import type { ScriptCell } from "../run/scripts/script-cell.ts";
 import {
   chaptersText,
@@ -84,6 +85,20 @@ describe("chapters", () => {
   it("formats clock times like divmod", () => {
     expect(clock(149.16)).toBe("0:02:29");
     expect(clock(3600)).toBe("1:00:00");
+  });
+
+  it("labels the same unit and recap in the Spanish player, chapter list and transcript", () => {
+    const recap = { ...cell(1, "recap", 1, "División"), unitTitle: "Fracciones" };
+    withContentLanguage("es", () => {
+      const items = planSegments([recap], () => 10).map((t) => t.segment);
+      const chapters = unitChapters(items);
+      expect(ffMetadata("Cálculo", chapters)).toContain("title=Unidad 1: Fracciones\n");
+      expect(chaptersText(chapters)).toBe("0:00:00 Unidad 1: Fracciones\n");
+      expect(transcriptMarkdown("Cálculo", items, () => "¿Cómo se divide?")).toBe(
+        "# Cálculo (transcripción de la narración)\n\n## Unidad 1: Fracciones\n\n### 0:00:00 Repaso: División\n\n¿Cómo se divide?\n",
+      );
+    });
+    expect(chaptersText(units)).toContain("0:00:00 Unit 1: Unit title 1");
   });
 });
 

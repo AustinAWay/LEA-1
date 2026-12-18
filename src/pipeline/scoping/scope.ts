@@ -2,6 +2,7 @@ import { askAgent, ModelDeclinedError } from "../atoms/ask.ts";
 import type { Metered } from "../atoms/deps.ts";
 import { type AtomBrief, objectivesFrom } from "../atoms/library.ts";
 import { PromptBlock, prompt } from "../atoms/prompt.ts";
+import { type ContentLanguage, inSpanish } from "../language.ts";
 import type { WebSearch } from "../model/stand-ins/search.ts";
 import { type Anchor, type AnchorProbe, anchorsBlock, probeAnchors } from "./anchors.ts";
 import { estimateSize, type SizeEstimate, type StageSample, stageTimesFrom } from "./estimate.ts";
@@ -33,7 +34,7 @@ export interface ScopeTurn {
 export interface ScopeBrief extends Omit<ScoperRecord, "missing" | "question" | "choices"> {
   readonly goalKind: Classification["kind"];
   readonly freshness: Classification["freshness"];
-  readonly language: "en";
+  readonly language: ContentLanguage;
   readonly requestLanguage: string;
   readonly needs: readonly string[];
 }
@@ -65,10 +66,17 @@ export interface ScopeStart {
   readonly probe?: AnchorProbe;
 }
 
+function stopMessage(status: "refused" | "unclear") {
+  if (!inSpanish()) return status === "refused" ? REFUSED_REPLY : UNCLEAR_REPLY;
+  return status === "refused"
+    ? "Los modelos no pudieron crear este curso. Puedes reformular la meta o elegir un tema más concreto."
+    : "¿Qué te gustaría aprender? Por ejemplo, cómo leer un mapa o cómo crear una página web.";
+}
+
 function ended(status: "refused" | "unclear", classification: Classification | null): ScopeDraft {
   return {
     status,
-    message: status === "refused" ? REFUSED_REPLY : UNCLEAR_REPLY,
+    message: stopMessage(status),
     classification,
     anchors: [],
     brief: null,
@@ -158,7 +166,7 @@ async function fillBrief(
     ...slots,
     goalKind: found.kind,
     freshness: found.freshness,
-    language: "en",
+    language: inSpanish() ? "es" : "en",
     requestLanguage: found.requestLanguage,
     needs: found.needs,
   };
@@ -228,7 +236,9 @@ export async function scopeCourse(
     return {
       ...asking,
       status: "complete",
-      message: COMPLETE_REPLY,
+      message: inSpanish()
+        ? "Aquí tienes un primer esquema del curso. Revisa los temas y la duración estimada."
+        : COMPLETE_REPLY,
       title: outlined.title,
       outline: outlined.units,
       estimate: estimateSize(
@@ -252,7 +262,12 @@ export async function scopeWithoutPerson(goal: string, deps: ScopeDeps): Promise
     goal,
     [
       { role: "assistant", text: first.message },
-      { role: "user", text: BEST_READING_ANSWER },
+      {
+        role: "user",
+        text: inSpanish()
+          ? "Completa los detalles según tu mejor interpretación de mi meta."
+          : BEST_READING_ANSWER,
+      },
     ],
     deps,
     {

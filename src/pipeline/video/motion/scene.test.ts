@@ -1,6 +1,7 @@
 import { SaxesParser } from "saxes";
 import sharp from "sharp";
 import { expect, it } from "vitest";
+import { withContentLanguage } from "../../language.ts";
 import { renderScene } from "./scene.ts";
 import type { Scene } from "./scene-schema.ts";
 
@@ -109,6 +110,26 @@ it("builds reasoning one step at a time and keeps the preceding work", () => {
       expect(last).toContain(text);
     });
   }
+});
+
+it("uses decimal commas and separates the percent sign on Spanish graphics", () => {
+  const items = [
+    { label: "Norte", value: 4.5 },
+    { label: "Sur", value: 9 },
+  ];
+  const proportional = {
+    kind: "proportion",
+    title: "Un tercio",
+    partLabel: "parte",
+    totalLabel: "partes",
+    part: 1,
+    total: 3,
+  } satisfies Scene;
+  withContentLanguage("es", () => {
+    expect(renderScene({ ...chart, title: "Distancia", items }, 1, {})).toContain(">4,5<");
+    expect(renderScene(proportional, 1, {})).toContain(">≈ 33,3 %<");
+  });
+  expect(renderScene(proportional, 1, {})).toContain(">≈ 33.3%<");
 });
 
 it("keeps zero quantities finite and shows exact numbers", async () => {

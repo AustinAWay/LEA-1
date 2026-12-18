@@ -188,17 +188,20 @@ export async function solveBlind(
       checkedBy,
       giveaway: false,
     };
-  const gaveItself =
+  const bareGiveaway =
     bare.value.option.toUpperCase() === draft.key && bare.value.basis === "wording";
+  const giveaway = bareGiveaway || solved.value.basis === "wording";
   return {
-    problem: gaveItself
+    problem: giveaway
       ? objection(
-          "it gives itself away: a solver with no atoms got it from the wording",
-          bare.value,
+          bareGiveaway
+            ? "it gives itself away: a solver with no atoms got it from the wording"
+            : "it gives itself away: the solver used the wording instead of the supplied atoms",
+          bareGiveaway ? bare.value : solved.value,
           includeFeedback,
         )
       : null,
     checkedBy,
-    giveaway: gaveItself,
+    giveaway,
   };
 }

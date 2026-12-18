@@ -1,25 +1,31 @@
 import { type CartesiaTake, SAMPLE_RATE } from "../../audio/cartesia.ts";
 import { scriptTokens, spreadOnsets } from "../../audio/take-check.ts";
-import type { VoiceProfile } from "../../audio/voice-profile.ts";
+import { type VoiceProfile, voiceLanguage } from "../../audio/voice-profile.ts";
+import type { ContentLanguage } from "../../language.ts";
 import { loadSpeaker } from "./espeak.ts";
-import { LOCAL_VOICE_ID } from "./stand-in-piece.ts";
+import { LOCAL_VOICE_IDS } from "./stand-in-piece.ts";
 
-export const LOCAL_VOICE: VoiceProfile = {
-  provider: "local",
-  modelId: "espeak-ng-0.3.5",
-  voiceId: LOCAL_VOICE_ID,
-  language: "en",
-  emotion: "",
-};
+export function localVoice(language: ContentLanguage): VoiceProfile {
+  return {
+    provider: "local",
+    modelId: "espeak-ng-0.3.5",
+    voiceId: LOCAL_VOICE_IDS[language],
+    language,
+    emotion: "",
+  };
+}
 
-async function loadVoice() {
+export const LOCAL_VOICE = localVoice("en");
+
+async function loadVoice(language: ContentLanguage) {
   const voice = await loadSpeaker();
-  if (voice.setVoice(LOCAL_VOICE.voiceId) !== 0) throw new Error("standInVoice: no English voice");
+  const id = LOCAL_VOICE_IDS[language];
+  if (voice.setVoice(id) !== 0) throw new Error(`standInVoice: no voice for ${id}`);
   voice.setRate(155);
   return voice;
 }
 
-let loaded: ReturnType<typeof loadVoice> | undefined;
+const loaded: Partial<Record<ContentLanguage, ReturnType<typeof loadVoice>>> = {};
 
 function wordAtCharacter(text: string): number[] {
   let word = -1;
@@ -39,11 +45,12 @@ function speechEnd(samples: Int16Array, start: number, limit: number) {
   return frame > first ? frame / SAMPLE_RATE : limit;
 }
 
-export async function standInVoice(text: string): Promise<CartesiaTake> {
+export async function standInVoice(text: string, profile = LOCAL_VOICE): Promise<CartesiaTake> {
   const words = scriptTokens(text);
   if (words.length === 0) throw new Error("standInVoice: nothing to say");
-  loaded ??= loadVoice();
-  const voice = await loaded;
+  const language = voiceLanguage(profile);
+  loaded[language] ??= loadVoice(language);
+  const voice = await loaded[language];
   const scale = SAMPLE_RATE / voice.sampleRate();
   const wordAt = wordAtCharacter(text);
   const onsets: number[] = [];

@@ -14,6 +14,7 @@ export interface WordsFile {
   sha: string;
   model: string;
   voice: string;
+  language?: string;
   provider: string;
   driver?: ModelDriverName;
   emotion: string;
@@ -48,6 +49,7 @@ export function asWordsFile(value: unknown, source: string): WordsFile {
     typeof file !== "object" ||
     file === null ||
     typeof file.duration !== "number" ||
+    (file.language !== undefined && typeof file.language !== "string") ||
     !Array.isArray(file.words) ||
     !file.words.every(isWord)
   ) {

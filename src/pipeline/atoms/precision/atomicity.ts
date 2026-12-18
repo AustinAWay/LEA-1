@@ -1,5 +1,7 @@
+import { inSpanish } from "../../language.ts";
 import type { Candidate } from "../candidate.ts";
 import { sentenceCount } from "../checks.ts";
+import { spanishClauses, spanishCondition, spanishRefinement } from "./spanish.ts";
 
 const OPENING_CONDITION =
   /^(?:(?:only |even )?(?:if|when|unless)|between|after|before|during|within|without|with|under|for|in|on|at|among|above|below|over|provided that) [^,;!?]+(?=,)/iu;
@@ -26,7 +28,7 @@ export function sentencesOf(text: string): string[] {
 }
 
 export function openingCondition(text: string): string {
-  return OPENING_CONDITION.exec(text)?.[0] ?? "";
+  return OPENING_CONDITION.exec(text)?.[0] ?? (inSpanish() ? spanishCondition(text) : "");
 }
 
 function hasPredicate(after: readonly string[]): boolean {
@@ -110,6 +112,8 @@ function withSharedSubject(first: string, next: string): string {
 export function evidenceClauses(text: string) {
   const shared = openingCondition(text);
   const body = text.slice(shared.length).replace(/^,\s*/u, "");
+  const split = inSpanish() ? spanishClauses(body) : null;
+  if (split) return split.map((part) => ({ condition: shared, body: part }));
   const pair = /^(.+?) both (\p{L}+) and (\p{L}+)(\s+.+)?[.!?]?$/iu.exec(body);
   if (pair && MODAL.test(words(pair[1] ?? "").at(-1) ?? "")) {
     return [pair[2], pair[3]].map((action) => ({
@@ -151,5 +155,5 @@ export function refinementNeed(
   if (REFERENCE.test(assertion)) return "name the subject";
   if (assertion.endsWith("?") || (VAGUE.test(assertion) && !/\d/u.test(assertion)))
     return "make the claim specific";
-  return null;
+  return inSpanish() ? spanishRefinement(assertion) : null;
 }

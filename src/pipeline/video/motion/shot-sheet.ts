@@ -69,6 +69,7 @@ export interface Narration {
   readonly pauses?: readonly PracticeGap[];
   readonly cell: ScriptCell;
   readonly script: string;
+  readonly spokenScript?: string;
   readonly facts: readonly Fact[];
   readonly words: readonly WordTiming[];
   readonly duration: number;

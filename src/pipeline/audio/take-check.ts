@@ -1,7 +1,7 @@
-const NOT_TOKEN_CHAR = /[^a-z0-9']/g;
+const NOT_TOKEN_CHAR = /[^\p{L}\p{M}\p{N}']/gu;
 
 export const normToken = (word: string): string =>
-  word.toLowerCase().replaceAll("’", "'").replace(NOT_TOKEN_CHAR, "");
+  word.normalize("NFC").toLowerCase().replaceAll("’", "'").replace(NOT_TOKEN_CHAR, "");
 
 export const scriptTokens = (text: string): string[] =>
   text.split(/\s+/).filter((token) => token.length > 0);

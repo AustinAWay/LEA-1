@@ -6,13 +6,163 @@ import { z } from "zod";
 import { readJsonFile, writeJsonAtomic } from "../../../src/pipeline/run/json-file.ts";
 import { inspectProduction, locateProduction } from "./inspect.ts";
 import { runProduction } from "./produce.ts";
+import { sessionReviews, sessionTransfer } from "./session.ts";
 
 const request = z.object({
   label: z.string(),
+  system: z.string(),
   model: z.string(),
   user: z.string(),
   requestSha256: z.string(),
   responseFile: z.string(),
+});
+
+it("records a Spanish session and restores its language before looking up offline answers", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "sesion-"));
+  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+  writeFileSync(
+    join(cwd, "mapa.html"),
+    "<title>Mapas</title><p>Busca el símbolo del mapa en la leyenda.</p>",
+  );
+  writeJsonAtomic(join(cwd, "fuentes.json"), [
+    { url: "https://example.org/mapas", file: "mapa.html" },
+  ]);
+  const responses = new Map<string, object>([
+    ["classifier", { ...answers.get("classifier"), subjects: ["mapas"], requestLanguage: "es" }],
+    [
+      "scoper",
+      {
+        ...answers.get("scoper"),
+        goal: "Al terminar puedo leer un mapa.",
+        audience: "Principiantes",
+        startsFrom: "Lenguaje cotidiano",
+        inScope: ["Símbolos"],
+        outOfScope: ["Coordenadas"],
+        evidence: "Localizar una parada de autobús.",
+      },
+    ],
+    [
+      "outliner",
+      {
+        title: "Leer un mapa",
+        units: [{ title: "Señales", topics: [{ name: "Símbolos", anchor: "p1" }] }],
+      },
+    ],
+  ]);
+  const labels: string[] = [];
+  const respond = (line: string) => {
+    if (!line.startsWith("session: ")) return;
+    const file = line.slice("session: ".length);
+    const item = request.parse(readJsonFile(file));
+    expect(item.system).toContain("es-419");
+    expect(item.system).not.toContain("courses are built in English");
+    labels.push(item.label);
+    writeJsonAtomic(join(dirname(file), item.responseFile), {
+      author: "tester",
+      requestSha256: item.requestSha256,
+      result: responses.get(item.label),
+    });
+  };
+  const original = [
+    "--produce",
+    "--goal",
+    "¿Cómo leo un mapa?",
+    "--session",
+    "--sources",
+    "fuentes.json",
+    "--stop-after",
+    "scope",
+    "--out",
+    "original",
+  ];
+  expect(await runProduction(original, cwd, respond)).toBe(0);
+  const replay = ["--produce", "--replay", "original", "--out", "copia"];
+  expect(await runProduction(replay, cwd, respond)).toBe(0);
+  expect(labels).toEqual([...responses.keys()]);
+  const copy = locateProduction(join(cwd, "copia"));
+  expect(readJsonFile(join(copy.dir, "01-scope.json"))).toMatchObject({
+    brief: { language: "es", requestLanguage: "es" },
+  });
+  const calls = z
+    .array(z.object({ service: z.string() }).passthrough())
+    .parse(readJsonFile(join(copy.dir, "stage-costs.json")));
+  expect(calls.filter((entry) => entry.service === "chat")).toMatchObject(
+    labels.map((agent) => ({
+      agent,
+      model: `session/${agent}`,
+      driver: "recorded",
+      vendor: null,
+      answeredModel: null,
+      priced: false,
+      usd: null,
+    })),
+  );
+  expect(await inspectProduction(["--inspect", "copia", "--verify"], cwd)).toMatchObject({
+    mode: "replay",
+    language: "es",
+    stage: "scope",
+  });
+  await expect(runProduction([...replay, "--language=en"], cwd, respond)).rejects.toThrow(
+    /language/,
+  );
+  await expect(inspectProduction(["--inspect", "original", "--language=en"], cwd)).rejects.toThrow(
+    /language/,
+  );
+  const source = locateProduction(join(cwd, "original"));
+  const raw = [
+    "--produce",
+    "--goal",
+    "¿Cómo leo un mapa?",
+    "--stop-after",
+    "scope",
+    "--replay",
+    join(source.dir, "recordings"),
+    "--out",
+    "from-recordings",
+  ];
+  expect(await runProduction(raw, cwd, respond)).toBe(0);
+  expect(locateProduction(join(cwd, "from-recordings")).state.language).toBe("es");
+  await expect(runProduction([...raw, "--language=en"], cwd, respond)).rejects.toThrow(/language/);
+});
+
+it("identifies only the roles that actually ran in a session transfer test", () => {
+  const missing = { solverModel: "solver", passed: false, grader: null };
+  expect(sessionTransfer(missing)).toEqual({ ...missing, solverModel: "session/questionSolver" });
+  expect(sessionTransfer({ solverModel: "solver", graderModel: "grader", passed: true })).toEqual({
+    solverModel: "session/questionSolver",
+    graderModel: "session/freeResponseGrader",
+    passed: true,
+  });
+});
+
+it("preserves motion review decisions without attributing session work to live providers", () => {
+  const reviews = [{ shot: 1, result: "approve" as const, note: "Se ve el cambio de orden." }];
+  const result = sessionReviews([
+    {
+      id: "orden",
+      fingerprint: "abc",
+      attempts: [
+        {
+          round: 1,
+          madeBy: "anthropic",
+          checkedBy: "stand-in",
+          writerModel: "writer",
+          checkerModel: "checker",
+          reviews,
+        },
+      ],
+    },
+  ]);
+  expect(result[0]?.attempts).toEqual([
+    {
+      round: 1,
+      madeBy: null,
+      checkedBy: null,
+      writerModel: "session/scriptWriter",
+      checkerModel: "session/scriptAccuracyJudge",
+      reviews,
+    },
+  ]);
 });
 
 const answers = new Map<string, object>([
@@ -70,7 +220,14 @@ it("starts from a goal and a local article, then reproduces the prerequisite pla
   writeJsonAtomic(join(cwd, "library.json"), [
     { url: "https://example.org/maps", file: "map.html" },
   ]);
-  const args = ["--produce", "--goal", "How do I read maps?", "--stop-after", "prerequisites"];
+  const args = [
+    "--produce",
+    "--language=en",
+    "--goal",
+    "How do I read maps?",
+    "--stop-after",
+    "prerequisites",
+  ];
   const labels: string[] = [];
   const respond = (line: string) => {
     if (!line.startsWith("session: ")) return;

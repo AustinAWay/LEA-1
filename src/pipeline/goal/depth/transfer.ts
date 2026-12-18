@@ -4,6 +4,8 @@ import { checkerCompany, type Metered } from "../../atoms/deps.ts";
 import { PromptBlock } from "../../atoms/prompt.ts";
 import { toolFor } from "../../atoms/records.ts";
 import { findWebAddresses } from "../../gates/output-screen.ts";
+import { inSpanish } from "../../language.ts";
+import { spanishProse } from "../../reading/spanish.ts";
 import { cleanPageText } from "../../research/clean.ts";
 import { sha256 } from "../../run/inputs-hash.ts";
 import { mapPool } from "../../run/pool.ts";
@@ -66,6 +68,10 @@ function problem(scripts: readonly Transcript[], answer: Solution) {
       : null;
   if (!answer.answer || !answer.support.length)
     return "Provide the solution and exact spoken evidence";
+  if (inSpanish()) {
+    const issue = spanishProse(answer.answer);
+    if (issue) return issue;
+  }
   return supportFor(scripts, answer).includes(null)
     ? "Every quote must name its script and occur there exactly once"
     : null;

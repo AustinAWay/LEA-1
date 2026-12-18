@@ -9,6 +9,7 @@ import {
   inlinePronunciations,
   type LexiconEntry,
 } from "../../display/pronunciation.ts";
+import { inSpanish } from "../../language.ts";
 import { sha256 } from "../../run/inputs-hash.ts";
 import type { ScriptCell } from "../../run/scripts/script-cell.ts";
 import { bindNarration, type Fact, type Narration } from "./timeline.ts";
@@ -40,9 +41,26 @@ function factsFor(course: Course, cell: ScriptCell): Fact[] {
   ];
 }
 
+export function sameWord(expected: string, actual: string | undefined) {
+  return expected === actual || (inSpanish() && expected.normalize() === actual?.normalize());
+}
+
 function sameWords(script: string, actual: readonly string[]) {
   const tokens = scriptTokens(script);
-  return actual.length === tokens.length && actual.every((w, i) => w === tokens[i]);
+  return actual.length === tokens.length && actual.every((w, i) => sameWord(w, tokens[i]));
+}
+
+function matchingScript(
+  script: string,
+  actual: readonly string[],
+  lexicon: readonly LexiconEntry[],
+) {
+  if (sameWords(script, actual)) return script;
+  const { problems, spoken } = toSpoken(script, lexicon);
+  if (problems.length) return null;
+  if (sameWords(spoken, actual)) return spoken;
+  const inline = inlinePronunciations(spoken, lexicon);
+  return sameWords(inline, actual) ? inline : null;
 }
 
 export function matchesTake(
@@ -50,13 +68,7 @@ export function matchesTake(
   actual: readonly string[],
   lexicon: readonly LexiconEntry[],
 ) {
-  if (sameWords(script, actual)) return true;
-  const normalized = toSpoken(script, lexicon);
-  if (normalized.problems.length > 0) return false;
-  return (
-    sameWords(normalized.spoken, actual) ||
-    sameWords(inlinePronunciations(normalized.spoken, lexicon), actual)
-  );
+  return matchingScript(script, actual, lexicon) !== null;
 }
 
 export function checkCell(cell: ScriptCell) {
@@ -93,18 +105,24 @@ export function loadNarrations(input: NarrationInput): Narration[] {
       throw new Error(`loadNarrations: ${cell.id} changed after screening`);
     }
     const take = readWordsFile(join(audioDir, `${cell.stem}.words.json`));
-    if (
-      take.id !== cell.stem ||
-      !matchesTake(
-        script,
-        take.words.map((w) => w.w),
-        lexicon,
-      )
-    ) {
+    const language = inSpanish() ? "es" : "en";
+    if (take.language !== undefined && take.language.toLowerCase().split("-")[0] !== language)
+      throw new Error(
+        `loadNarrations: incorrect voice language for ${cell.id}, expected ${language}`,
+      );
+    const spokenScript = matchingScript(
+      script,
+      take.words.map((w) => w.w),
+      lexicon,
+    );
+    if (take.id !== cell.stem || spokenScript === null) {
       throw new Error(
         `loadNarrations: mismatched narration for ${cell.id}. Regenerate timings using this narration.`,
       );
     }
-    return bindNarration(cell, script, facts, take);
+    const narration = bindNarration(cell, script, facts, take);
+    return language === "es" && spokenScript !== script
+      ? { ...narration, spokenScript }
+      : narration;
   });
 }

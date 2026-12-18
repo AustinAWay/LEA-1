@@ -1,4 +1,5 @@
 import { escapeMarkup } from "../../display/escape-markup.ts";
+import { inSpanish } from "../../language.ts";
 
 const dejavuSansAsciiAdvances = [
   32, 41, 46, 84, 64, 96, 78, 28, 40, 40, 50, 84, 32, 37, 32, 34, 64, 64, 64, 64, 64, 64, 64, 64,
@@ -15,6 +16,11 @@ const dejavuSansBoldAsciiAdvances = [
 
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 const leading = 1.22;
+
+export function decimal(value: number, digits?: number) {
+  const text = digits === undefined ? String(value) : value.toFixed(digits);
+  return inSpanish() ? text.replace(".", ",") : text;
+}
 
 function measure(text: string, bold: boolean) {
   const table = bold ? dejavuSansBoldAsciiAdvances : dejavuSansAsciiAdvances;

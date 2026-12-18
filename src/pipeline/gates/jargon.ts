@@ -1,3 +1,4 @@
+import { inSpanish } from "../language.ts";
 import { gateResult } from "./gate-result.ts";
 import { splitOnTerminators } from "./text.ts";
 
@@ -8,7 +9,8 @@ export function checkDenseTerms(narration: string) {
     /\bthis unit\b/i,
     /\bcurriculum\b/i,
   ];
-
+  if (inSpanish())
+    internal.push(/\b(?:currículo|plan de estudios|este capítulo|esta (?:lección|unidad))\b/iu);
   const excerpts = splitOnTerminators(narration).flatMap((line) =>
     internal.flatMap((cue) => {
       const hit = line.match(cue);

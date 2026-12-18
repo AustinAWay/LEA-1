@@ -1,5 +1,6 @@
 import type { WordTiming } from "../../audio/words-file.ts";
 import { escapeMarkup } from "../../display/escape-markup.ts";
+import { inSpanish } from "../../language.ts";
 import type { Narration, Timeline } from "./timeline.ts";
 
 const LINE_CHARACTERS = 42;
@@ -62,13 +63,14 @@ function fits(length: number, seconds: number) {
 }
 
 function planBreaks(words: readonly WordTiming[], offset: number, cuts: ReadonlySet<number>) {
+  const sentenceEnd = inSpanish() ? /[?!.…]["'”’»)\]]*$/u : /[?!.]$/u;
   const boundaries = words.map((word, i) => {
     const next = words[i + 1];
     return (
       !next ||
       cuts.has(offset + next.s) ||
       next.s - word.e > PAUSE_SECONDS ||
-      /[?!.]$/u.test(word.w)
+      sentenceEnd.test(word.w)
     );
   });
   const end: Break = { next: words.length, cues: 0, singletons: 0, interruptions: 0, cost: 0 };

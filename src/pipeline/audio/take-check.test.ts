@@ -21,6 +21,12 @@ describe("tokenMismatch", () => {
     expect(tokenMismatch(tokens, take.words)).toBeNull();
   });
 
+  it("keeps Spanish letters distinct and accepts equivalent Unicode spellings", () => {
+    expect(tokenMismatch(["¿Qué", "año?"], ["Que\u0301", "an\u0303o"])).toBeNull();
+    expect(tokenMismatch(["sí"], ["sé"])).toMatch(/word 0/);
+    expect(tokenMismatch(["año"], ["ao"])).toMatch(/word 0/);
+  });
+
   it("names the first differing word", () => {
     expect(tokenMismatch(tokens, ["An", "atom's", "charges", "11", "protons"])).toBe(
       'token mismatch at word 2: script "charge," vs voice "charges" (5 vs 5 words)',

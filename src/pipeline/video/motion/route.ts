@@ -1,5 +1,5 @@
 import { positionAt } from "./journey.ts";
-import { fitLine, fitText, writeText } from "./layout.ts";
+import { decimal, fitLine, fitText, writeText } from "./layout.ts";
 import {
   at,
   disc,
@@ -150,7 +150,7 @@ function counter(
   moving: boolean,
 ) {
   const rounded = Math.round(n * 10) / 10;
-  const value = moving ? `≈ ${rounded.toFixed(1)}` : String(n);
+  const value = moving ? `≈ ${decimal(rounded, 1)}` : decimal(n);
   return at(
     x,
     639,
