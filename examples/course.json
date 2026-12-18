@@ -8,131 +8,194 @@
       "lessons": [
         {
           "id": "SCI-1",
-          "title": "Los átomos en una hoja de papel de aluminio",
-          "statement": "Un átomo es una de las partes diminutas que forman la materia.",
-          "atoms": [
-            "Un átomo es una de las partes diminutas que forman la materia.",
-            "Las cosas que podemos tocar están hechas de materia. La materia que nos rodea está formada por átomos.",
-            "Cada átomo es demasiado pequeño para verlo a simple vista.",
-            "Una hoja de papel de aluminio está hecha de átomos de aluminio. De lado, el borde de la hoja parece una línea muy fina.",
-            "Desde la cara de arriba hasta la cara de abajo de la hoja caben miles de átomos de aluminio, uno sobre otro. Vemos la hoja entera, pero no distinguimos cada átomo."
-          ],
+          "title": "Cómo reconocer el oro puro",
+          "statement": "Individual atoms are extremely small.",
+          "atoms": ["Individual atoms are extremely small."],
           "introMisconception": null,
           "topics": [
             {
               "id": "SCI-1::atom",
-              "slug": "atom",
-              "term": "Átomo",
+              "term": "Oro puro",
               "grain": "standalone",
-              "parentSlug": null,
-              "definition": "Un átomo es una de las partes diminutas que forman la materia.",
+              "parentId": null,
+              "definition": "An element is a chemical substance that is made up of only one type of atom.",
               "atoms": [
-                "Las cosas que podemos tocar están hechas de materia. La materia que nos rodea está formada por átomos.",
-                "Cada átomo es demasiado pequeño para verlo a simple vista.",
-                "Una hoja de papel de aluminio está hecha de átomos de aluminio. De lado, el borde de la hoja parece una línea muy fina.",
-                "Desde la cara de arriba hasta la cara de abajo de la hoja caben miles de átomos de aluminio, uno sobre otro. Vemos la hoja entera, pero no distinguimos cada átomo."
+                "An element is a chemical substance that is made up of only one type of atom.",
+                "Individual atoms are extremely small.",
+                "The smallest piece of an element that maintains the identity of that element is called an atom."
               ],
-              "example": {
-                "label": "una hoja de papel de aluminio",
-                "why": "El borde parece una línea muy fina. Entre la cara de arriba y la de abajo caben miles de átomos porque cada átomo es diminuto."
-              },
+              "example": null,
               "closing": {
-                "mode": "misrule",
-                "mistakenBelief": "Una hoja de papel de aluminio es tan fina que tiene una sola capa de átomos."
+                "mode": "bound",
+                "scopeLimit": "An element is a chemical substance that is made up of only one type of atom."
               },
-              "alternateNames": [],
+              "learnerCan": "Reconocer el oro puro en dos dibujos del mismo tamaño al comparar los tipos de átomos. Explicar por qué cambia la respuesta al sustituir un átomo de oro por uno de otro tipo.",
+              "type": "concept",
+              "kit": {
+                "beats": [
+                  {
+                    "beat": "name and definition",
+                    "statements": [
+                      "An element is a chemical substance that is made up of only one type of atom.",
+                      "The smallest piece of an element that maintains the identity of that element is called an atom.",
+                      "Individual atoms are extremely small."
+                    ]
+                  },
+                  {
+                    "beat": "one example and why",
+                    "statements": [
+                      "An element is a chemical substance that is made up of only one type of atom.",
+                      "Individual atoms are extremely small."
+                    ]
+                  },
+                  {
+                    "beat": "nearest contrast",
+                    "statements": [
+                      "An element is a chemical substance that is made up of only one type of atom."
+                    ]
+                  }
+                ],
+                "otherNames": [],
+                "sayAs": [],
+                "exhibits": [],
+                "imageKind": "drawn"
+              },
               "sources": [
+                "https://www.sciencelearn.org.nz/resources/363-chemicals-everywhere",
+                "https://www.britannica.com/science/atom",
+                "https://chemed.chem.purdue.edu/genchem/topicreview/bp/ch2/mix.html",
+                "https://opentextbc.ca/introductorychemistry/chapter/atomic-theory",
+                "https://www.iaea.org/newscenter/news/what-is-an-atom",
                 "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
-                "https://www.alufoil.org/about-alufoil",
-                "https://periodic-table.rsc.org/element/13/aluminium"
-              ],
-              "parentId": null
+                "https://pressbooks-dev.oer.hawaii.edu/biology/chapter/atoms-isotopes-ions-and-molecules-the-building-blocks"
+              ]
             }
-          ]
+          ],
+          "bigIdea": "Comprueba de qué tipo es cada átomo. Compara dos dibujos. En el segundo, un átomo de cobre ocupa el lugar de un átomo de oro."
         },
         {
           "id": "SCI-2",
-          "title": "Cómo oye el eco un murciélago",
-          "statement": "Un eco es un sonido que vuelve tras rebotar en un objeto.",
+          "title": "¿Un eco u otra palmada?",
+          "statement": "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound.",
           "atoms": [
-            "Un eco es un sonido que vuelve tras rebotar en un objeto.",
-            "El sonido viaja por el aire desde el lugar donde se produce.",
-            "Cuando el sonido choca con un objeto, parte del sonido puede rebotar y volver.",
-            "Un murciélago emite un sonido. El sonido llega a una polilla. Parte del sonido rebota en la polilla y vuelve al murciélago.",
-            "El murciélago vuelve a oír su propio sonido. Para oír el eco no hace falta emitir un segundo sonido."
+            "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound."
           ],
           "introMisconception": null,
           "topics": [
             {
               "id": "SCI-2::echo",
-              "slug": "echo",
               "term": "Eco",
               "grain": "standalone",
-              "parentSlug": null,
-              "definition": "Un eco es un sonido que vuelve tras rebotar en un objeto.",
+              "parentId": null,
+              "definition": "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound.",
               "atoms": [
-                "El sonido viaja por el aire desde el lugar donde se produce.",
-                "Cuando el sonido choca con un objeto, parte del sonido puede rebotar y volver.",
-                "Un murciélago emite un sonido. El sonido llega a una polilla. Parte del sonido rebota en la polilla y vuelve al murciélago.",
-                "El murciélago vuelve a oír su propio sonido. Para oír el eco no hace falta emitir un segundo sonido."
+                "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound."
               ],
-              "example": {
-                "label": "un murciélago y una polilla",
-                "why": "El murciélago emite un sonido y luego guarda silencio. Vuelve a oír su propio sonido porque una parte rebota en la polilla y regresa."
-              },
+              "example": null,
               "closing": {
-                "mode": "misrule",
-                "mistakenBelief": "El murciélago debe emitir otro sonido para oír el primero de nuevo."
+                "mode": "bound",
+                "scopeLimit": "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound."
               },
-              "alternateNames": [],
-              "sources": ["https://www.nps.gov/subjects/bats/echolocation.htm"],
-              "parentId": null
+              "learnerCan": "Reconocer el sonido original que vuelve tras rebotar en una superficie y se oye de nuevo después de una pausa.",
+              "type": "concept",
+              "kit": {
+                "beats": [
+                  {
+                    "beat": "name and definition",
+                    "statements": [
+                      "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound."
+                    ]
+                  },
+                  {
+                    "beat": "one example and why",
+                    "statements": []
+                  },
+                  {
+                    "beat": "nearest contrast",
+                    "statements": [
+                      "In audio signal processing and acoustics, an echo is a reflection of sound that arrives at the listener with a delay after the direct sound."
+                    ]
+                  }
+                ],
+                "otherNames": [],
+                "sayAs": [],
+                "exhibits": [],
+                "imageKind": "drawn"
+              },
+              "sources": [
+                "https://en.wikipedia.org/wiki/Echo",
+                "https://www.physicsclassroom.com/class/sound/Lesson-2/The-Speed-of-Sound",
+                "https://www.siyavula.com/read/za/physical-sciences/grade-10/sound/10-sound-02"
+              ]
             }
-          ]
+          ],
+          "bigIdea": "Para reconocer un eco, averigua si el primer sonido rebotó y regresó a tus oídos o si alguien produjo un sonido nuevo."
         },
         {
           "id": "SCI-3",
-          "title": "Por qué parece flotar un bolígrafo",
-          "statement": "La distancia entre dos cosas es el espacio que las separa.",
+          "title": "Por qué un bolígrafo puede parecer que flota al caer",
+          "statement": "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration.",
           "atoms": [
-            "La distancia entre dos cosas es el espacio que las separa.",
-            "Si dos cosas se mueven en la misma dirección y a la misma velocidad, la distancia entre ellas no cambia.",
-            "Un astronauta suelta un bolígrafo sin empujarlo dentro de una nave en órbita.",
-            "El bolígrafo y el piso de la nave caen hacia la Tierra casi al mismo ritmo.",
-            "La distancia entre el bolígrafo y el piso casi no cambia. El astronauta ve que el bolígrafo parece flotar aunque cae."
+            "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration."
           ],
           "introMisconception": null,
           "topics": [
             {
-              "id": "SCI-3::orbit",
-              "slug": "orbit",
-              "term": "Distancia",
+              "id": "SCI-3::pen",
+              "term": "Un bolígrafo que parece flotar",
               "grain": "standalone",
-              "parentSlug": null,
-              "definition": "La distancia entre dos cosas es el espacio que las separa.",
+              "parentId": null,
+              "definition": "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration.",
               "atoms": [
-                "Si dos cosas se mueven en la misma dirección y a la misma velocidad, la distancia entre ellas no cambia.",
-                "Un astronauta suelta un bolígrafo sin empujarlo dentro de una nave en órbita.",
-                "El bolígrafo y el piso de la nave caen hacia la Tierra casi al mismo ritmo.",
-                "La distancia entre el bolígrafo y el piso casi no cambia. El astronauta ve que el bolígrafo parece flotar aunque cae."
+                "A pencil set in midair remains there as if no force were acting on it.",
+                "Earth’s gravity pulls objects downward toward the surface.",
+                "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration."
               ],
-              "example": {
-                "label": "un bolígrafo en una nave",
-                "why": "El piso cae con el bolígrafo. El espacio entre ellos casi no cambia y el bolígrafo parece flotar sobre el piso."
-              },
+              "example": null,
               "closing": {
-                "mode": "misrule",
-                "mistakenBelief": "Si el bolígrafo parece flotar sobre el piso, no puede estar cayendo."
+                "mode": "bound",
+                "scopeLimit": "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration."
               },
-              "alternateNames": [],
+              "learnerCan": "Decidir si un bolígrafo suelto parece flotar al observar si cambia la distancia al piso.",
+              "type": "principle",
+              "kit": {
+                "beats": [
+                  {
+                    "beat": "the rule",
+                    "statements": [
+                      "If a person let go of an object at the beginning of the fall, the person and the object would fall at the same acceleration."
+                    ]
+                  },
+                  {
+                    "beat": "what each part means",
+                    "statements": [
+                      "A pencil set in midair remains there as if no force were acting on it."
+                    ]
+                  },
+                  {
+                    "beat": "where it stops holding",
+                    "statements": ["Earth’s gravity pulls objects downward toward the surface."]
+                  }
+                ],
+                "otherNames": [],
+                "sayAs": [],
+                "exhibits": [],
+                "imageKind": "drawn"
+              },
               "sources": [
-                "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/"
-              ],
-              "parentId": null
+                "https://openstax.org/books/astronomy-2e/pages/24-1-introducing-general-relativity",
+                "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2",
+                "https://en.wikipedia.org/wiki/Weightlessness",
+                "https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall",
+                "https://www.astronomy.ohio-state.edu/pogge.1/Ast161/Unit4/gravity.html"
+              ]
             }
-          ]
+          ],
+          "bigIdea": "Al soltar un bolígrafo sin empujarlo, parece que flota si el piso cae con él y la distancia entre ambos casi no cambia."
         }
       ]
     }
-  ]
+  ],
+  "depth": "working",
+  "audience": "Principiantes"
 }
