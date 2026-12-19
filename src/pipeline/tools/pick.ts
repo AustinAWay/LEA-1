@@ -1,4 +1,5 @@
 import { synthesize } from "../audio/cartesia.ts";
+import { kokoroVoice, kokoroVoiceDeps } from "../audio/kokoro-voice.ts";
 import { systemVoice, systemVoiceDeps } from "../audio/system-voice.ts";
 import type { VoiceProfile } from "../audio/voice-profile.ts";
 import { transcribe } from "../audio/whisper.ts";
@@ -24,6 +25,10 @@ export function pickVoice(
   if (voice.provider === "system") {
     const deps = systemVoiceDeps(standInVoice);
     return (text) => systemVoice(text, voice, deps);
+  }
+  if (voice.provider === "kokoro") {
+    const deps = kokoroVoiceDeps();
+    return (text) => kokoroVoice(text, voice, deps);
   }
   if (driver === "subscription-dev" || driver === "recorded") return standInVoice;
   const key = liveKey(driver, "CARTESIA_API_KEY", apiKey);

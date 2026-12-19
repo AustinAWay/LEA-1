@@ -176,7 +176,7 @@ export function estimateOnsets(words: readonly string[], pcm: Int16Array): numbe
   });
 }
 
-async function inTempDir<T>(work: (dir: string) => Promise<T>): Promise<T> {
+export async function inTempDir<T>(work: (dir: string) => Promise<T>): Promise<T> {
   const dir = mkdtempSync(join(tmpdir(), "lae-voice-"));
   try {
     return await work(dir);

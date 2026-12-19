@@ -43,7 +43,8 @@ export const usage = `Course production
   --concurrency 1..8                      Concurrent units of work
   --takes <directory>                     MP3 and word timings or ElevenLabs timestamp JSON per stem
   --voice <profile>                       Live voice profile, local for session scripts,
-                                         or system to test with this computer's free voice
+                                         system to test with this computer's free voice,
+                                         or kokoro for the free Kokoro voice (see docs)
   --stop-after <stage>                    ${stage.options.join(" → ")}
 
   --inspect <run> [--verify]
@@ -119,13 +120,18 @@ export function rawFlags(argv: readonly string[]) {
 
 type Flags = ReturnType<typeof rawFlags>;
 
-const SYSTEM = "system" as const;
+const BUILT_IN = ["system", "kokoro"] as const;
+type BuiltIn = (typeof BUILT_IN)[number];
+const builtIn = (voice: string | undefined): BuiltIn | null =>
+  BUILT_IN.find((name) => name === voice) ?? null;
 
 function validateSession(v: Flags) {
   if (!v.produce || v.live || v.replay)
     throw new Error("--session requires --produce without --live or --replay");
-  if (v.voice && (!["local", SYSTEM].includes(v.voice) || v.takes || v.motion))
-    throw new Error("--session supports --voice local or system without --takes or --motion");
+  if (v.voice && (!(v.voice === "local" || builtIn(v.voice)) || v.takes || v.motion))
+    throw new Error(
+      "--session supports --voice local, system or kokoro without --takes or --motion",
+    );
   if (v.goal && !v.sources)
     throw new Error("Supply --sources <manifest.json> for a session goal, or use --course");
 }
@@ -262,8 +268,8 @@ export function options(v: Flags, cwd: string) {
     out: resolve(cwd, v.out),
     takes: v.takes ? resolve(cwd, v.takes) : null,
     replay,
-    voice: v.voice && !v.session && v.voice !== SYSTEM ? resolve(cwd, v.voice) : null,
-    builtInVoice: v.voice === SYSTEM ? SYSTEM : null,
+    voice: v.voice && !v.session && !builtIn(v.voice) ? resolve(cwd, v.voice) : null,
+    builtInVoice: builtIn(v.voice),
   };
 }
 

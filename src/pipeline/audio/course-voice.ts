@@ -7,7 +7,7 @@ import {
   inlinePronunciations,
   type LexiconEntry,
 } from "../display/pronunciation.ts";
-import type { VoiceProfile } from "./voice-profile.ts";
+import { isComputerVoice, type VoiceProfile } from "./voice-profile.ts";
 
 export type CreateDictionary = (
   name: string,
@@ -52,8 +52,8 @@ export async function courseVoice(
 ): Promise<CourseVoice> {
   const lexicon = courseLexicon(course);
   const items = dictionaryItems(lexicon);
-  if (base.provider === "system") {
-    // A computer voice has no Cartesia model or dictionary, so it spells pronunciations inline.
+  if (isComputerVoice(base)) {
+    // A voice on this computer has no Cartesia model or dictionary, so it spells pronunciations inline.
     return {
       profile: { ...base, pronunciationDictId: null },
       lexicon,

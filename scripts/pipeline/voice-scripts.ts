@@ -4,9 +4,14 @@ import {
   courseVoice,
   spokenForVoice,
 } from "../../src/pipeline/audio/course-voice.ts";
+import { kokoroVoiceProfile } from "../../src/pipeline/audio/kokoro-voice.ts";
 import { systemVoiceProfile } from "../../src/pipeline/audio/system-voice.ts";
 import { encodeMp3WithFfmpeg, voiceAll } from "../../src/pipeline/audio/tts.ts";
-import { loadVoiceProfile, type VoiceProfile } from "../../src/pipeline/audio/voice-profile.ts";
+import {
+  isComputerVoice,
+  loadVoiceProfile,
+  type VoiceProfile,
+} from "../../src/pipeline/audio/voice-profile.ts";
 import { isStandIn } from "../../src/pipeline/cost/cost-event.ts";
 import type { CourseFile } from "../../src/pipeline/course/types.ts";
 import { lexiconDigest } from "../../src/pipeline/display/pronunciation.ts";
@@ -15,10 +20,11 @@ import type { RecordCost, ToolLayer } from "../../src/pipeline/tools/layer.ts";
 import { pickVoice } from "../../src/pipeline/tools/pick.ts";
 import { voiceTool } from "../../src/pipeline/tools/services.ts";
 
-export type BuiltInVoice = "system";
+export type BuiltInVoice = "system" | "kokoro";
 
 function baseVoiceFor(options: VoiceOptions): VoiceProfile {
   if (options.builtIn === "system") return systemVoiceProfile();
+  if (options.builtIn === "kokoro") return kokoroVoiceProfile();
   if (isStandIn(options.layer.driver)) return LOCAL_VOICE;
   return loadVoiceProfile(options.profile);
 }
@@ -41,7 +47,7 @@ export async function voiceScripts(options: VoiceOptions) {
   const { courseFile, apiKey, layer, record, concurrency, scriptsDir, audioDir, wanted } = options;
   const driver = layer.driver;
   const baseVoice = baseVoiceFor(options);
-  const free = baseVoice.provider === "system";
+  const free = isComputerVoice(baseVoice);
 
   const dictionaryKey = free || isStandIn(driver) ? undefined : apiKey;
   const course: CourseVoice = courseFile

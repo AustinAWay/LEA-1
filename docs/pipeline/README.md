@@ -110,9 +110,9 @@ For Cartesia, set `CARTESIA_API_KEY` in `.env`. Use `CARTESIA_VOICE_ID` to selec
 
 ### Try narration without a paid voice account
 
-To test the pipeline before you set up ElevenLabs or Cartesia, add `--voice system`. LAE then narrates with the voice that is built into your computer. You need no voice account or key, and narration costs nothing. The scripts and checks still use the AI gateway.
+To test the pipeline before you set up a voice, add `--voice system`. LAE then narrates with the voice that is built into your computer. You need no voice account or key, and narration costs nothing. The scripts and checks still use the AI gateway.
 
-**This option is for testing only.** The built-in voices sound robotic, and on macOS the caption timings are estimates. Use ElevenLabs or Cartesia for courses that you publish.
+**This option is for testing only.** The built-in voices sound robotic, and on macOS the caption timings are estimates. Use [Kokoro](#narrate-for-free-with-kokoro), ElevenLabs or Cartesia for courses that you publish.
 
 ```sh
 pnpm run pipeline --goal "..." --live --short-clips --voice system --out .storage/atoms
@@ -127,6 +127,37 @@ To choose a voice, set `SYSTEM_VOICE` in `.env` to its name, such as `Microsoft 
 ```powershell
 Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name
 ```
+
+### Narrate for free with Kokoro
+
+[Kokoro](https://github.com/thewh1teagle/kokoro-onnx) is a free neural voice that runs on an ordinary CPU and sounds natural enough to publish. Add `--voice kokoro` to use it. Like the built-in voice, it needs no voice account and narration costs nothing. The scripts and checks still use the AI gateway.
+
+LAE does not install Kokoro. You install it once on your computer, with Python 3.10 or later.
+
+1. Install the package. It takes about 150 MB.
+
+   ```sh
+   pip install kokoro-onnx
+   ```
+
+2. Download `kokoro-v1.0.onnx` (310 MB) and `voices-v1.0.bin` (27 MB) from the [model files release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) into `.storage/kokoro/` in this repository. For a smaller download, use `kokoro-v1.0.int8.onnx` (about 90 MB) and set `KOKORO_MODEL=kokoro-v1.0.int8.onnx`.
+3. Run the pipeline.
+
+   ```sh
+   pnpm run pipeline --goal "..." --live --short-clips --voice kokoro --out .storage/atoms
+   ```
+
+Kokoro speaks each sentence separately, so LAE knows exactly where every sentence starts and places the words inside it by their length. If your model reports phoneme durations, LAE uses them to place each word exactly.
+
+| Setting in `.env` | Effect |
+| --- | --- |
+| `KOKORO_VOICE` | The voice, such as `af_heart` (the default), `am_michael` or `bf_emma`. Voices that start with `b` speak British English. |
+| `KOKORO_SPEED` | The speaking rate. `1` is the default and `0.9` is slower. |
+| `KOKORO_DIR` | The folder with the model files, instead of `.storage/kokoro`. |
+| `KOKORO_MODEL`, `KOKORO_VOICES` | Other file names for the model or the voices. |
+| `KOKORO_PYTHON` | The Python that has `kokoro-onnx`, such as a virtual environment's `python`. The default is `python` on Windows and `python3` elsewhere. |
+
+The Kokoro model and voices are released under the Apache 2.0 license, and `kokoro-onnx` under MIT.
 
 Keep keys and run directories out of Git.
 

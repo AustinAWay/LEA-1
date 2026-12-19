@@ -68,7 +68,7 @@ Use the course file to prepare three prompts. This command stops before the firs
 
 **Live runs use paid services.** To check the scripts before you pay for narration, replace `--questions` with `--stop-after scripts`.
 
-To test a live run without a paid voice account, skip step 3 and add `--voice system` to the command in step 4. LAE then [uses your computer's built-in voice](docs/pipeline/README.md#try-narration-without-a-paid-voice-account). This voice is for testing only. Use ElevenLabs or Cartesia for courses that you publish.
+To narrate without a paid voice account, skip step 3 and add `--voice kokoro` to the command in step 4. LAE then uses [Kokoro](docs/pipeline/README.md#narrate-for-free-with-kokoro), a free natural voice that you install once. To test quickly with no install, use `--voice system` for [your computer's built-in voice](docs/pipeline/README.md#try-narration-without-a-paid-voice-account).
 
 1. Install FFmpeg and ffprobe.
 2. Set `MODEL_DRIVER=gateway` and `AI_GATEWAY_API_KEY` in your local `.env` file.

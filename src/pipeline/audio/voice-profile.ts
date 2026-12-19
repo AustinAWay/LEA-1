@@ -3,13 +3,17 @@ import type { EnvVars } from "../run/env.ts";
 import { readJsonFile } from "../run/json-file.ts";
 
 export interface VoiceProfile {
-  provider: "cartesia" | "local" | "system";
+  provider: "cartesia" | "local" | "system" | "kokoro";
   voiceId: string;
   modelId: string;
   language: string;
   emotion: string;
   pronunciationDictId?: string | null;
 }
+
+/** A voice that runs on this computer for free, outside the metered provider layer. */
+export const isComputerVoice = (voice: Pick<VoiceProfile, "provider">) =>
+  voice.provider === "system" || voice.provider === "kokoro";
 
 const DEFAULT_VOICE_PROFILE = import.meta.dirname
   ? join(import.meta.dirname, "../../../data/cartesia-voice.json")
